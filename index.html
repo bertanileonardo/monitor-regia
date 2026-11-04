@@ -1009,16 +1009,111 @@
     }
 
     // ----------------------------------------------------
-    // CLOCK TICKER
+    // CLOCK TICKER (CON WEB WORKER ANTI-THROTTLING)
     // ----------------------------------------------------
+    let clockWorker = null;
     let clockTickerInterval = null;
+
     function startClockTicker() {
-      if (clockTickerInterval) return;
       updateClockDisplays();
-      clockTickerInterval = setInterval(updateClockDisplays, 1000);
+
+      // Web Worker inline: esegue i tick fuori dal main thread,
+      // evitando che Edge/Chrome rallentino o congelino l'orologio su finestre inattive
+      if (window.Worker && !clockWorker) {
+        try {
+          const workerCode = `
+            setInterval(function() {
+              postMessage('tick');
+            }, 1000);
+          `;
+          const blob = new Blob([workerCode], { type: 'application/javascript' });
+          const workerUrl = URL.createObjectURL(blob);
+          clockWorker = new Worker(workerUrl);
+          clockWorker.onmessage = function () {
+            updateClockDisplays();
+          };
+        } catch (e) {
+          console.warn('Web Worker non disponibile per il ticker, uso setInterval:', e);
+          clockWorker = null;
+        }
+      }
+
+      // Fallback a setInterval standard se il Web Worker non è disponibile
+      if (!clockWorker && !clockTickerInterval) {
+        clockTickerInterval = setInterval(updateClockDisplays, 1000);
+      }
     }
-    // Avvio immediato dell'orologio senza attendere altri listener
     startClockTicker();
+
+    // ----------------------------------------------------
+    // ANTI-STANDBY & ANTI-SLEEP (PER MICROSOFT EDGE & MONITOR 2)
+    // ----------------------------------------------------
+    let screenWakeLock = null;
+    let keepAliveAudioCtx = null;
+
+    async function requestScreenWakeLock() {
+      if ('wakeLock' in navigator) {
+        try {
+          screenWakeLock = await navigator.wakeLock.request('screen');
+          screenWakeLock.addEventListener('release', () => {
+            screenWakeLock = null;
+          });
+        } catch (err) {
+          // Bloccato dal browser o policy, gestito silenziosamente
+        }
+      }
+    }
+
+    // Audio Keep-Alive inudibile: impedisce a Edge di etichettare la scheda
+    // come "Sleeping Tab" (sospesa) quando non riceve click sul secondo monitor
+    function enableAntiSleepingAudio() {
+      try {
+        if (!keepAliveAudioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            keepAliveAudioCtx = new AudioContextClass();
+            const osc = keepAliveAudioCtx.createOscillator();
+            const gain = keepAliveAudioCtx.createGain();
+            // Guadagno quasi a zero per risultare assolutamente inudibile
+            gain.gain.value = 0.00001;
+            osc.connect(gain);
+            gain.connect(keepAliveAudioCtx.destination);
+            osc.start();
+          }
+        }
+        if (keepAliveAudioCtx && keepAliveAudioCtx.state === 'suspended') {
+          keepAliveAudioCtx.resume().catch(() => {});
+        }
+      } catch (e) { }
+    }
+
+    function initAntiSleepProtection() {
+      requestScreenWakeLock();
+      enableAntiSleepingAudio();
+
+      // Riattiva e sblocca su qualsiasi prima interazione dell'utente
+      ['click', 'keydown', 'touchstart', 'focus'].forEach(evt => {
+        window.addEventListener(evt, () => {
+          enableAntiSleepingAudio();
+          if (!screenWakeLock) requestScreenWakeLock();
+        }, { passive: true });
+      });
+
+      // Se la scheda torna visibile o riceve focus, risincronizza tutto all'istante
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          updateClockDisplays();
+          requestScreenWakeLock();
+          enableAntiSleepingAudio();
+        }
+      });
+
+      window.addEventListener('focus', () => {
+        updateClockDisplays();
+        enableAntiSleepingAudio();
+      });
+    }
+    initAntiSleepProtection();
 
     // ----------------------------------------------------
     // GESTIONE UI REGIA
