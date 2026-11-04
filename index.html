@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Regia Monitor Spia - Broadcast Confidence Monitor</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* Rimozione scrollbar su monitor spia */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .module-container {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Animazioni smooth per teleprompter */
+    .prompter-content {
+      will-change: transform;
+    }
+  </style>
+</head>
+
+<body class="bg-zinc-950 text-zinc-100 font-sans antialiased select-none overflow-x-hidden min-h-screen">
+
+  <!-- ========================================== -->
+  <!-- BARRA DI REGIA SUPERIORE (Solo vista Console) -->
+  <!-- ========================================== -->
+  <header id="controlHeader"
+    class="border-b border-zinc-800 bg-zinc-900/95 backdrop-blur sticky top-0 z-50 px-4 py-2.5 flex items-center justify-between shadow-lg">
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+        <h1 class="font-black text-lg tracking-wide uppercase flex items-center gap-2 text-zinc-100">
+          <i data-lucide="tv-2" class="w-5 h-5 text-emerald-400"></i>
+          Studio Prompt <span
+            class="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono font-semibold border border-emerald-500/30">MONITOR
+            SPIA REGIA</span>
+        </h1>
+      </div>
+      <div class="hidden md:flex items-center gap-3 text-xs text-zinc-400 border-l border-zinc-800 pl-3">
+        <span class="flex items-center gap-1.5 text-emerald-400 font-mono">
+          <i data-lucide="radio" class="w-3.5 h-3.5"></i> CANALE LIVE SYNC ATTIVO
+        </span>
+        <span class="text-zinc-500 font-mono text-[11px] border-l border-zinc-800/80 pl-3 hidden lg:inline">
+          Scorciatoie: <kbd class="px-1 py-0.5 rounded bg-zinc-800 text-zinc-300">Spazio</kbd> Gobbo &bull; <kbd class="px-1 py-0.5 rounded bg-zinc-800 text-zinc-300">F</kbd> Fullscreen &bull; <kbd class="px-1 py-0.5 rounded bg-zinc-800 text-zinc-300">R</kbd> Riavvolgi
+        </span>
+      </div>
+    </div>
+
+    <!-- Azioni Schermo 2 & Anteprima -->
+    <div class="flex items-center gap-2">
+      <button id="btnOpenStageWindow"
+        class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-semibold text-xs shadow-md transition">
+        <i data-lucide="external-link" class="w-4 h-4"></i>
+        <span>Apri Monitor Spia (Schermo 2)</span>
+      </button>
+
+      <button id="btnToggleRegiaPreview"
+        class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-200 text-xs font-medium border border-zinc-700 transition">
+        <i data-lucide="eye" class="w-4 h-4"></i>
+        <span id="txtToggleRegiaPreview">Nascondi Anteprima</span>
+      </button>
+
+      <button id="btnFullscreen" title="Schermo Intero"
+        class="p-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700">
+        <i data-lucide="maximize" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================================================== -->
+  <!-- MODALITÀ DISPLAY SPIA STANDALONE (SCHERMO SECONDO/PALCO) -->
+  <!-- ======================================================== -->
+  <main id="stageRoot" class="hidden w-screen h-screen overflow-hidden flex flex-col relative select-none">
+    <!-- Monitor Spia Content Canvas (Dinamico a Colonna Singola o 2 Colonne Duplicate) -->
+    <div id="stageContainer" class="w-full h-full flex transition-colors duration-200">
+      <!-- Rendering dinamico colonne -->
+    </div>
+
+    <!-- Badge watermark di presenza segnale -->
+    <div
+      class="fixed bottom-2 right-2 px-2 py-0.5 rounded text-[10px] font-mono tracking-widest uppercase opacity-20 hover:opacity-90 transition pointer-events-none z-50 text-white bg-black/60">
+      CONFIDENCE MONITOR &bull; LIVE SYNC
+    </div>
+  </main>
+
+  <!-- ======================================================== -->
+  <!-- CONSOLE DI REGIA / CONTROLLO PRINCIPALE                  -->
+  <!-- ======================================================== -->
+  <main id="controlRoot" class="p-4 max-w-[1920px] mx-auto flex flex-col lg:flex-row gap-5 pb-16">
+
+    <!-- COLONNA CONFIGURAZIONE E CONTROLLO (SINISTRA) -->
+    <section class="w-full lg:w-[480px] xl:w-[520px] shrink-0 flex flex-col gap-4">
+
+      <!-- CARD 1: SELEZIONE MODULI -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3 border-b border-zinc-800/80 pb-2">
+          <h2 class="text-xs font-bold tracking-wider uppercase text-zinc-200 flex items-center gap-2">
+            <i data-lucide="layout-grid" class="w-4 h-4 text-emerald-400"></i> Moduli Visibili
+          </h2>
+          <span class="text-[11px] text-zinc-400">Attiva singoli o combinati</span>
+        </div>
+
+        <!-- Switch Moduli -->
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <!-- Orologio -->
+          <label
+            class="flex items-center justify-between p-2.5 rounded-lg bg-zinc-950/70 border border-zinc-800 hover:border-zinc-700 cursor-pointer">
+            <span class="flex items-center gap-2 font-medium">
+              <i data-lucide="clock" class="w-4 h-4 text-sky-400"></i> Orologio Sistema
+            </span>
+            <input type="checkbox" id="modClock"
+              class="rounded border-zinc-700 bg-zinc-900 text-emerald-500 focus:ring-0 w-4 h-4 cursor-pointer" checked>
+          </label>
+
+          <!-- Textarea / Messaggi Rapidi -->
+          <label
+            class="flex items-center justify-between p-2.5 rounded-lg bg-zinc-950/70 border border-zinc-800 hover:border-zinc-700 cursor-pointer">
+            <span class="flex items-center gap-2 font-medium">
+              <i data-lucide="message-square" class="w-4 h-4 text-amber-400"></i> Textarea Rapida
+            </span>
+            <input type="checkbox" id="modTextarea"
+              class="rounded border-zinc-700 bg-zinc-900 text-emerald-500 focus:ring-0 w-4 h-4 cursor-pointer" checked>
+          </label>
+
+          <!-- Gobbo / Teleprompter -->
+          <label
+            class="flex items-center justify-between p-2.5 rounded-lg bg-zinc-950/70 border border-zinc-800 hover:border-zinc-700 cursor-pointer">
+            <span class="flex items-center gap-2 font-medium">
+              <i data-lucide="scroll-text" class="w-4 h-4 text-purple-400"></i> Gobbo (Scroll)
+            </span>
+            <input type="checkbox" id="modPrompter"
+              class="rounded border-zinc-700 bg-zinc-900 text-emerald-500 focus:ring-0 w-4 h-4 cursor-pointer">
+          </label>
+
+          <!-- Proiezione Webcam / OBS -->
+          <label
+            class="flex items-center justify-between p-2.5 rounded-lg bg-zinc-950/70 border border-zinc-800 hover:border-zinc-700 cursor-pointer">
+            <span class="flex items-center gap-2 font-medium">
+              <i data-lucide="video" class="w-4 h-4 text-rose-400"></i> OBS / Webcam Feed
+            </span>
+            <input type="checkbox" id="modWebcam"
+              class="rounded border-zinc-700 bg-zinc-900 text-emerald-500 focus:ring-0 w-4 h-4 cursor-pointer">
+          </label>
+
+          <!-- Note / Scaletta -->
+          <label
+            class="flex items-center justify-between p-2.5 rounded-lg bg-zinc-950/70 border border-zinc-800 hover:border-zinc-700 cursor-pointer col-span-2">
+            <span class="flex items-center gap-2 font-medium">
+              <i data-lucide="clipboard-list" class="w-4 h-4 text-emerald-400"></i> Note Regia / Scaletta
+            </span>
+            <input type="checkbox" id="modNotes"
+              class="rounded border-zinc-700 bg-zinc-900 text-emerald-500 focus:ring-0 w-4 h-4 cursor-pointer">
+          </label>
+        </div>
+
+        <!-- Selettori Rapidi: Solo Uno o Tutti -->
+        <div class="mt-3 pt-3 border-t border-zinc-800 flex items-center justify-between gap-1">
+          <span class="text-[11px] text-zinc-400 font-medium">Modalità Solo:</span>
+          <div class="flex gap-1.5 flex-wrap">
+            <button class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-[11px] text-zinc-300"
+              onclick="setSoloMode('clock')">Ora</button>
+            <button class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-[11px] text-zinc-300"
+              onclick="setSoloMode('textarea')">Textarea</button>
+            <button class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-[11px] text-zinc-300"
+              onclick="setSoloMode('prompter')">Gobbo</button>
+            <button class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-[11px] text-zinc-300"
+              onclick="setSoloMode('notes')">Note</button>
+            <button class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-[11px] text-zinc-300"
+              onclick="setSoloMode('webcam')">OBS</button>
+            <button
+              class="px-2 py-0.5 rounded bg-emerald-900/60 border border-emerald-700/50 hover:bg-emerald-800 text-[11px] text-emerald-300 font-semibold"
+              onclick="setSoloMode('all')">Tutte</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 2: DIMENSIONE OROLOGIO SCALABILE (NUOVA SEZIONE) -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3 border-b border-zinc-800/80 pb-2">
+          <h2 class="text-xs font-bold tracking-wider uppercase text-zinc-200 flex items-center gap-2">
+            <i data-lucide="clock" class="w-4 h-4 text-sky-400"></i> Dimensione Orologio
+          </h2>
+          <span id="clockSizeDisplay" class="font-mono text-sky-400 text-xs font-bold">96px</span>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex items-center gap-3 bg-zinc-950 p-2.5 rounded-lg border border-zinc-800">
+            <span class="text-xs text-zinc-400">Scala:</span>
+            <input type="range" id="clockSizeSlider" min="24" max="260" step="4" value="96"
+              class="w-full accent-sky-500 cursor-pointer">
+          </div>
+
+          <!-- Preset Rapidi per l'Orologio -->
+          <div class="grid grid-cols-4 gap-1.5 text-xs">
+            <button class="p-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-center font-medium"
+              onclick="setClockSizePreset(48)">
+              48px<br><span class="text-[9px] text-zinc-400">Normale</span>
+            </button>
+            <button class="p-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-center font-medium"
+              onclick="setClockSizePreset(96)">
+              96px<br><span class="text-[9px] text-zinc-400">Grande</span>
+            </button>
+            <button class="p-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-center font-medium"
+              onclick="setClockSizePreset(150)">
+              150px<br><span class="text-[9px] text-zinc-400">Gigante</span>
+            </button>
+            <button class="p-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-center font-medium"
+              onclick="setClockSizePreset(220)">
+              220px<br><span class="text-[9px] text-zinc-400">Full</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 3: MIRRORING A DUE COLONNE (DUPLICAZIONE SX / DX) -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3 border-b border-zinc-800/80 pb-2">
+          <h2 class="text-xs font-bold tracking-wider uppercase text-zinc-200 flex items-center gap-2">
+            <i data-lucide="columns-2" class="w-4 h-4 text-sky-400"></i> Mirroring Colonne Uguali (Affiancate)
+          </h2>
+          <span class="text-[11px] text-zinc-400">Duplicazione layout</span>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <!-- Scelta modalità colonna -->
+          <div class="grid grid-cols-3 gap-2">
+            <button id="modeSingleCol"
+              class="mirror-btn p-2 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-300 text-center font-medium"
+              onclick="setColumnMirrorMode('single')">
+              Colonna Singola
+            </button>
+            <button id="modeMirrorComplete"
+              class="mirror-btn p-2 rounded-lg bg-zinc-950 border border-emerald-500/80 text-emerald-400 text-center font-bold"
+              onclick="setColumnMirrorMode('mirror-complete')">
+              Mirroring Completo<br><span class="text-[10px] font-normal text-zinc-400">(2 Colonne Identiche)</span>
+            </button>
+            <button id="modeMirrorSeparated"
+              class="mirror-btn p-2 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-300 text-center font-medium"
+              onclick="setColumnMirrorMode('mirror-separated')">
+              Mirroring Separato<br><span class="text-[10px] font-normal text-zinc-400">(Textarea Custom)</span>
+            </button>
+          </div>
+
+          <p class="text-[11px] text-zinc-400 leading-normal bg-zinc-950/60 p-2.5 rounded-lg border border-zinc-800">
+            <strong class="text-zinc-200">Mirroring Completo:</strong> crea 2 colonne uguali (50/50) che riflettono
+            simultaneamente gli stessi contenuti.<br>
+            <strong class="text-zinc-200">Mirroring Separato:</strong> la Colonna Destra ha un canale textarea e
+            colori/sfondo dedicati e indipendenti.
+          </p>
+        </div>
+      </div>
+
+      <!-- CARD 4: TEMI COLORI PALCO (SFONDO & TESTO) -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3 border-b border-zinc-800/80 pb-2">
+          <h2 class="text-xs font-bold tracking-wider uppercase text-zinc-200 flex items-center gap-2">
+            <i data-lucide="palette" class="w-4 h-4 text-amber-400"></i> Temi Colori & Contrasto Monitor
+          </h2>
+          <span class="text-[11px] text-zinc-400">Presa visione rapida</span>
+        </div>
+
+        <!-- Selettore Colonna da Colorare (Principale o Colonna Destra Separata) -->
+        <div id="themeColumnSelector"
+          class="hidden mb-3 bg-zinc-950 p-2 rounded-lg border border-zinc-800 flex items-center justify-between text-xs">
+          <span class="text-zinc-300 font-medium">Stai modificando il colore di:</span>
+          <div class="flex gap-2">
+            <button id="btnColorTargetLeft" onclick="setColorTarget('left')"
+              class="px-2.5 py-1 rounded bg-emerald-600 text-white font-bold text-xs">Colonna SX (Principale)</button>
+            <button id="btnColorTargetRight" onclick="setColorTarget('right')"
+              class="px-2.5 py-1 rounded bg-zinc-800 text-zinc-300 font-medium text-xs">Colonna DX (Separata)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-xs mb-3">
+          <!-- Verde su Nero -->
+          <button onclick="applyPresetTheme('#000000', '#10b981')"
+            class="p-2.5 rounded-lg border border-emerald-600/50 bg-black flex flex-col items-center gap-1 hover:brightness-125 transition">
+            <span class="w-4 h-4 rounded-full bg-emerald-500 border border-zinc-700"></span>
+            <span class="text-emerald-400 font-bold text-[10px]">Verde su Nero</span>
+          </button>
+          <!-- Bianco su Nero -->
+          <button onclick="applyPresetTheme('#000000', '#ffffff')"
+            class="p-2.5 rounded-lg border border-zinc-700 bg-black flex flex-col items-center gap-1 hover:brightness-125 transition">
+            <span class="w-4 h-4 rounded-full bg-white border border-zinc-700"></span>
+            <span class="text-white font-bold text-[10px]">Bianco su Nero</span>
+          </button>
+          <!-- Rosso su Bianco -->
+          <button onclick="applyPresetTheme('#ffffff', '#dc2626')"
+            class="p-2.5 rounded-lg border border-zinc-300 bg-white flex flex-col items-center gap-1 hover:brightness-95 transition">
+            <span class="w-4 h-4 rounded-full bg-red-600 border border-zinc-300"></span>
+            <span class="text-red-600 font-bold text-[10px]">Rosso su Bianco</span>
+          </button>
+        </div>
+
+        <!-- Custom Color Pickers -->
+        <div class="flex items-center gap-4 text-xs pt-2 border-t border-zinc-800">
+          <div class="flex items-center gap-2 flex-1">
+            <label class="text-[11px] text-zinc-400">Colore Sfondo:</label>
+            <input type="color" id="pickerBgColor" value="#000000"
+              class="w-8 h-8 rounded border border-zinc-700 bg-transparent cursor-pointer p-0">
+          </div>
+          <div class="flex items-center gap-2 flex-1">
+            <label class="text-[11px] text-zinc-400">Colore Testo:</label>
+            <input type="color" id="pickerTextColor" value="#10b981"
+              class="w-8 h-8 rounded border border-zinc-700 bg-transparent cursor-pointer p-0">
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 5: OBS VIRTUAL CAM / WEBCAM SEGNALE -->
+      <div id="camControlCard" class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs font-bold tracking-wider uppercase text-zinc-200 flex items-center gap-2">
+            <i data-lucide="camera" class="w-4 h-4 text-rose-400"></i> Sorgente Video (OBS / Fotocamera)
+          </h2>
+          <button id="btnRefreshCams" title="Ricarica dispositivi"
+            class="text-xs text-zinc-400 hover:text-white flex items-center gap-1">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Aggiorna
+          </button>
+        </div>
+        <div class="space-y-2 text-xs">
+          <select id="cameraDeviceSelect"
+            class="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-2 text-zinc-200 focus:outline-none">
+            <option value="">-- Seleziona Telecamera / OBS Virtual Camera --</option>
+          </select>
+          <div class="flex gap-2">
+            <button id="btnStartCam"
+              class="flex-1 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 font-semibold text-white flex items-center justify-center gap-1.5">
+              <i data-lucide="play" class="w-3.5 h-3.5"></i> Avvia Video Feed
+            </button>
+            <button id="btnStopCam" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300">
+              Stop
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- AREA EDITING TESTI, GOBBO & ANTEPRIMA (DESTRA) -->
+    <section class="flex-1 flex flex-col gap-4">
+
+      <!-- CONTROLLO TEXTAREA LIVE (CANALE PRINCIPALE / COLONNA SINISTRA) -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 shadow-sm flex flex-col gap-3">
+        <div class="flex items-center justify-between flex-wrap gap-2 border-b border-zinc-800/80 pb-3">
+          <div class="flex items-center gap-2">
+            <span
+              class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 text-xs font-mono font-bold border border-amber-500/30">TEXTAREA
+              PRINCIPALE (COLONNA 1 / SX)</span>
+            <span class="text-xs text-zinc-400">Inviato in tempo reale al monitor spia</span>
+          </div>
+
+          <!-- Font Size Slider (Molto Grande: fino a 180px) -->
+          <div class="flex items-center gap-2 bg-zinc-950 px-3 py-1 rounded-lg border border-zinc-800 text-xs">
+            <span class="text-zinc-400 font-medium">Dimensione Font:</span>
+            <input type="range" id="textSizeSlider" min="20" max="180" step="4" value="72"
+              class="w-32 accent-emerald-500 cursor-pointer">
+            <span id="textSizeDisplay" class="font-mono text-emerald-400 w-14 text-right font-bold">72px</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <textarea id="liveTextarea" rows="3" placeholder="Scrivi qui il messaggio per lo speaker / conduttore..."
+            class="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-3 text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500 text-base leading-snug font-sans resize-y"></textarea>
+
+          <!-- Quick Preset Buttons per la Regia -->
+          <div class="flex flex-wrap gap-1.5 items-center">
+            <span class="text-[11px] text-zinc-400 mr-1 font-medium">Preset Rapidi:</span>
+            <button onclick="insertQuickPreset('🔴 SEI IN ONDA')"
+              class="px-2 py-1 rounded bg-red-950/80 border border-red-700/60 text-red-300 hover:bg-red-900 text-xs font-bold">🔴
+              IN ONDA</button>
+            <button onclick="insertQuickPreset('⏳ 1 MINUTO')"
+              class="px-2 py-1 rounded bg-amber-950/80 border border-amber-700/60 text-amber-300 hover:bg-amber-900 text-xs font-bold">⏳
+              1 MINUTO</button>
+            <button onclick="insertQuickPreset('⏱ 30 SECONDI')"
+              class="px-2 py-1 rounded bg-amber-950/80 border border-amber-700/60 text-amber-300 hover:bg-amber-900 text-xs font-bold">⏱
+              30 SEC</button>
+            <button onclick="insertQuickPreset('🎬 GUARDA CAMERA 1')"
+              class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs">CAM 1</button>
+            <button onclick="insertQuickPreset('🎬 GUARDA CAMERA 2')"
+              class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs">CAM 2</button>
+            <button onclick="insertQuickPreset('🤫 PAUSA COMMERCIALE')"
+              class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs">PAUSA</button>
+            <button onclick="clearLiveText('left')"
+              class="ml-auto px-2.5 py-1 rounded bg-zinc-800 hover:bg-rose-900/50 text-rose-300 hover:border-rose-700 border border-zinc-700 text-xs">Pulisci
+              SX</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TEXTAREA SEPARATA (Attiva quando la modalità è "Mirroring Separato") -->
+      <div id="wrapperSeparatedTextarea"
+        class="hidden bg-zinc-900 border border-zinc-800 rounded-xl p-4 shadow-sm flex flex-col gap-3">
+        <div class="flex items-center justify-between flex-wrap gap-2 border-b border-zinc-800/80 pb-3">
+          <div class="flex items-center gap-2">
+            <span
+              class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 text-xs font-mono font-bold border border-sky-500/30">TEXTAREA
+              SEPARATA (COLONNA 2 / DX)</span>
+            <span class="text-xs text-zinc-400">Contenuto e colori indipendenti per la colonna destra</span>
+          </div>
+
+          <!-- Font Size Slider Colonna Destra -->
+          <div class="flex items-center gap-2 bg-zinc-950 px-3 py-1 rounded-lg border border-zinc-800 text-xs">
+            <span class="text-zinc-400 font-medium">Font DX:</span>
+            <input type="range" id="textSizeSliderRight" min="20" max="180" step="4" value="72"
+              class="w-32 accent-sky-500 cursor-pointer">
+            <span id="textSizeDisplayRight" class="font-mono text-sky-400 w-14 text-right font-bold">72px</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <textarea id="liveTextareaRight" rows="3"
+            placeholder="Scrivi qui il messaggio separato per la colonna destra..."
+            class="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-3 text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-sky-500 text-base leading-snug font-sans resize-y"></textarea>
+
+          <div class="flex justify-end">
+            <button onclick="clearLiveText('right')"
+              class="px-2.5 py-1 rounded bg-zinc-800 hover:bg-rose-900/50 text-rose-300 hover:border-rose-700 border border-zinc-700 text-xs">Pulisci
+              DX</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GOBBO (TELEPROMPTER) E NOTE REGIA -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Teleprompter -->
+        <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 shadow-sm flex flex-col gap-2">
+          <div class="flex items-center justify-between pb-2 border-b border-zinc-800/80">
+            <h3 class="text-xs font-bold text-zinc-200 uppercase tracking-wide flex items-center gap-1.5">
+              <i data-lucide="scroll-text" class="w-4 h-4 text-purple-400"></i> Gobbo (Teleprompter)
+            </h3>
+            <div class="flex items-center gap-1">
+              <button id="btnPrompterPlay"
+                class="p-1 px-2.5 rounded bg-purple-600 hover:bg-purple-500 text-white font-medium text-xs flex items-center gap-1">
+                <i data-lucide="play" class="w-3 h-3"></i> <span id="prompterPlayTxt">Avvia</span>
+              </button>
+              <button id="btnPrompterReset" title="Riavvolgi all'inizio"
+                class="p-1 px-2 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs">
+                <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 text-xs py-1">
+            <span class="text-zinc-400">Velocità Scroll:</span>
+            <input type="range" id="prompterSpeed" min="0.25" max="15" step="0.25" value="3"
+              class="w-full accent-purple-500 cursor-pointer">
+            <span id="speedDisplay" class="font-mono text-purple-400 w-12 text-right font-bold">3x</span>
+          </div>
+
+          <!-- Preset rapidi velocità teleprompter -->
+          <div class="flex items-center gap-1 pb-1 flex-wrap text-[11px]">
+            <span class="text-zinc-500 text-[10px] mr-0.5 font-medium">Preset:</span>
+            <button type="button" onclick="setPrompterSpeedPreset(0.5)" class="px-1.5 py-0.5 rounded bg-purple-950/60 border border-purple-800/50 hover:bg-purple-900 text-purple-300 font-mono text-[10px] font-bold">0.5x</button>
+            <button type="button" onclick="setPrompterSpeedPreset(0.75)" class="px-1.5 py-0.5 rounded bg-purple-950/60 border border-purple-800/50 hover:bg-purple-900 text-purple-300 font-mono text-[10px] font-bold">0.75x</button>
+            <button type="button" onclick="setPrompterSpeedPreset(1)" class="px-1.5 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-mono text-[10px]">1x</button>
+            <button type="button" onclick="setPrompterSpeedPreset(2)" class="px-1.5 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-mono text-[10px]">2x</button>
+            <button type="button" onclick="setPrompterSpeedPreset(3)" class="px-1.5 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-mono text-[10px]">3x</button>
+            <button type="button" onclick="setPrompterSpeedPreset(5)" class="px-1.5 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-mono text-[10px]">5x</button>
+          </div>
+
+          <textarea id="prompterTextarea" rows="4" placeholder="Inserisci il copione da far scorrere automaticamente..."
+            class="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-2.5 text-xs text-zinc-200 focus:outline-none focus:border-purple-500 resize-y"></textarea>
+        </div>
+
+        <!-- Note / Scaletta -->
+        <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 shadow-sm flex flex-col gap-2">
+          <div class="flex items-center justify-between pb-2 border-b border-zinc-800/80">
+            <h3 class="text-xs font-bold text-zinc-200 uppercase tracking-wide flex items-center gap-1.5">
+              <i data-lucide="clipboard-list" class="w-4 h-4 text-emerald-400"></i> Note Regia / Scaletta
+            </h3>
+            <span class="text-[10px] text-zinc-400 font-mono">LIVE FEED</span>
+          </div>
+          <textarea id="notesTextarea" rows="6" placeholder="Scaletta e promemoria di produzione..."
+            class="w-full h-full bg-zinc-950 border border-zinc-800 rounded-lg p-2.5 text-xs text-zinc-200 focus:outline-none focus:border-emerald-500 resize-y"></textarea>
+        </div>
+      </div>
+
+      <!-- ANTEPRIMA FEDELE IN REGIA -->
+      <div id="regiaPreviewWrapper"
+        class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 shadow-sm flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i data-lucide="monitor" class="w-4 h-4 text-zinc-400"></i>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-300">Anteprima Monitor Spia in Tempo Reale
+            </h3>
+          </div>
+          <span class="text-[11px] text-zinc-400 font-mono">Fedele allo Schermo 2</span>
+        </div>
+
+        <div
+          class="w-full aspect-video rounded-lg overflow-hidden border-2 border-zinc-800 bg-black relative flex items-center justify-center shadow-inner">
+          <div id="previewContainer" class="w-full h-full">
+            <!-- Render anteprima speculare allo Stage Display -->
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ======================================================== -->
+  <!-- LOGICA JAVASCRIPT: SYNC BROADCAST, COLONNE & MODULI     -->
+  <!-- ======================================================== -->
+  <script>
+    function initIcons() {
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
+
+    // Modalità Schermo 2 / Stage Display via query param
+    const urlParams = new URLSearchParams(window.location.search);
+    const isStageWindow = urlParams.get('stage') === 'true';
+
+    // Canale Broadcast per sincronizzazione multi-schermo
+    const STATE_STORAGE_KEY = 'stage_monitor_app_state_v2';
+    const BROADCAST_CHANNEL_NAME = 'stage_monitor_sync_channel';
+    const channel = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
+
+    // Variabile per selezionare quale tema di colonna si sta modificando in regia ('left' o 'right')
+    let currentThemeEditTarget = 'left';
+
+    // Stato Globale dell'Applicazione
+    let appState = {
+      modules: {
+        clock: true,
+        textarea: true,
+        prompter: false,
+        webcam: false,
+        notes: false
+      },
+      columnMode: 'mirror-complete', // 'single', 'mirror-complete', 'mirror-separated'
+      themeLeft: {
+        bg: '#000000',
+        text: '#10b981'
+      },
+      themeRight: {
+        bg: '#000000',
+        text: '#10b981'
+      },
+      liveTextLeft: 'BENVENUTI IN STUDIO - IN DIRETTA',
+      liveTextRight: 'NOTE CONDUTTORE - IN DIRETTA',
+      textSizeLeft: 72,
+      textSizeRight: 72,
+      clockSize: 96, // Nuova proprietà per la dimensione scalabile dell'orologio
+      notesText: '1. Benvenuto & Titoli\n2. Ingresso Ospite\n3. Dibattito & Domande dal Pubblico',
+      prompter: {
+        text: 'Benvenuti alla trasmissione odierna. Ecco i dettagli della scaletta e le note di studio in continuo aggiornamento.',
+        speed: 3,
+        isPlaying: false,
+        scrollPos: 0
+      },
+      activeCameraId: ''
+    };
+
+    let localVideoStream = null;
+
+    // Carica stato da storage
+    function loadSavedState() {
+      try {
+        const saved = localStorage.getItem(STATE_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {
+        console.warn('Errore lettura stato:', e);
+      }
+    }
+
+    // Trasmissione e persistenza
+    function persistAndBroadcast(syncPrompterPos = false) {
+      try {
+        localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(appState));
+        channel.postMessage({
+          type: 'SYNC_STATE',
+          state: appState,
+          syncPrompterPos: syncPrompterPos
+        });
+      } catch (e) {
+        console.warn('Errore broadcast:', e);
+      }
+    }
+
+    // ----------------------------------------------------
+    // DATA E ORA FORMATTATA IN TEMPO REALE
+    // ----------------------------------------------------
+    function getFormattedDateTime() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const timeStr = `${hours}:${minutes}:${seconds}`;
+
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      const dateStr = now.toLocaleDateString('it-IT', options);
+      return { timeStr, dateStr };
+    }
+
+    function updateClockDisplays() {
+      const { timeStr, dateStr } = getFormattedDateTime();
+      document.querySelectorAll('.clock-display').forEach(el => {
+        el.textContent = timeStr;
+      });
+      document.querySelectorAll('.clock-date').forEach(el => {
+        el.textContent = dateStr;
+      });
+    }
+
+    // ----------------------------------------------------
+    // RENDERING DEL MONITOR SPIA (SINGOLA O DUE COLONNE CLONATE)
+    // ----------------------------------------------------
+    function getLayoutSignature(activeMods, columnMode, isPreview) {
+      return `${columnMode}::${activeMods.join(',')}::${isPreview ? 'p' : 'f'}`;
+    }
+
+    function renderDisplay(targetElement, isPreview = false) {
+      if (!targetElement) return;
+
+      const activeMods = Object.keys(appState.modules).filter(k => appState.modules[k]);
+
+      if (activeMods.length === 0) {
+        targetElement.dataset.layoutSig = 'empty';
+        targetElement.className = "w-full h-full flex flex-col items-center justify-center p-6 text-center";
+        targetElement.style.backgroundColor = '#000000';
+        targetElement.style.color = '#ffffff';
+        targetElement.innerHTML = `
+          <div class="flex flex-col items-center justify-center opacity-60">
+            <i data-lucide="monitor-off" class="w-16 h-16 mb-4"></i>
+            <h2 class="text-xl font-bold uppercase tracking-wider">Nessun Modulo Attivo</h2>
+            <p class="text-sm mt-1">Abilita almeno un modulo dalla console di regia.</p>
+          </div>
+        `;
+        initIcons();
+        return;
+      }
+
+      const sig = getLayoutSignature(activeMods, appState.columnMode, isPreview);
+
+      // Se la struttura di colonne e moduli è già montata, aggiorna i dati in-place (zero sfarfallio e massima reattività)
+      if (targetElement.dataset.layoutSig === sig) {
+        updateDisplayInPlace(targetElement, isPreview);
+        return;
+      }
+
+      // Ricostruzione completa della struttura se cambia modalità colonna o elenco moduli
+      targetElement.dataset.layoutSig = sig;
+      targetElement.innerHTML = '';
+
+      if (appState.columnMode === 'single') {
+        targetElement.className = "w-full h-full p-3 flex flex-col overflow-hidden";
+        targetElement.style.backgroundColor = appState.themeLeft.bg;
+        targetElement.style.color = appState.themeLeft.text;
+
+        targetElement.innerHTML = `
+          <div class="column-container column-left w-full h-full flex flex-col overflow-hidden">
+            ${renderColumnContent(activeMods, isPreview, 'left')}
+          </div>
+        `;
+      } else {
+        targetElement.className = "w-full h-full flex flex-row overflow-hidden";
+        targetElement.style.backgroundColor = 'transparent';
+
+        const isSeparated = appState.columnMode === 'mirror-separated';
+        const rightTheme = isSeparated ? appState.themeRight : appState.themeLeft;
+
+        targetElement.innerHTML = `
+          <!-- COLONNA SINISTRA (50%) -->
+          <div class="column-container column-left w-1/2 h-full p-3 flex flex-col overflow-hidden border-r border-white/20" 
+               style="background-color: ${appState.themeLeft.bg}; color: ${appState.themeLeft.text};">
+            ${renderColumnContent(activeMods, isPreview, 'left')}
+          </div>
+
+          <!-- COLONNA DESTRA SPECCHIATA/DUPLICATA (50%) -->
+          <div class="column-container column-right w-1/2 h-full p-3 flex flex-col overflow-hidden" 
+               style="background-color: ${rightTheme.bg}; color: ${rightTheme.text};">
+            ${renderColumnContent(activeMods, isPreview, isSeparated ? 'right' : 'left')}
+          </div>
+        `;
+      }
+
+      setupPrompterScrollElements(targetElement);
+      attachVideoStream(targetElement);
+      updateClockDisplays();
+      initIcons();
+    }
+
+    // Aggiornamento mirato in-place per performance e assenza di lag/sfarfallio durante digitazione e zoom
+    function updateDisplayInPlace(targetElement, isPreview) {
+      const isSeparated = appState.columnMode === 'mirror-separated';
+      const rightTheme = isSeparated ? appState.themeRight : appState.themeLeft;
+
+      // 1. Temi / Colori
+      if (appState.columnMode === 'single') {
+        targetElement.style.backgroundColor = appState.themeLeft.bg;
+        targetElement.style.color = appState.themeLeft.text;
+      } else {
+        const colLeft = targetElement.querySelector('.column-left');
+        const colRight = targetElement.querySelector('.column-right');
+        if (colLeft) {
+          colLeft.style.backgroundColor = appState.themeLeft.bg;
+          colLeft.style.color = appState.themeLeft.text;
+        }
+        if (colRight) {
+          colRight.style.backgroundColor = rightTheme.bg;
+          colRight.style.color = rightTheme.text;
+        }
+      }
+
+      // 2. Dimensione Font Orologio
+      const rawClockSize = appState.clockSize || 96;
+      const computedClockSize = isPreview ? Math.max(16, Math.round(rawClockSize * 0.35)) : rawClockSize;
+      targetElement.querySelectorAll('.clock-display').forEach(el => {
+        el.style.fontSize = `${computedClockSize}px`;
+      });
+      updateClockDisplays();
+
+      // 3. Textarea Live Principale (Sinistra)
+      const rawFontLeft = appState.textSizeLeft;
+      const computedFontLeft = isPreview ? Math.max(14, Math.round(rawFontLeft * 0.35)) : rawFontLeft;
+      const escapedLeft = escapeHTML(appState.liveTextLeft) || '<span class="opacity-25 italic font-normal">Nessun testo</span>';
+
+      const leftCols = appState.columnMode === 'single' ? [targetElement] : targetElement.querySelectorAll('.column-left');
+      leftCols.forEach(col => {
+        col.querySelectorAll('.live-text-content').forEach(el => {
+          el.style.fontSize = `${computedFontLeft}px`;
+          el.innerHTML = escapedLeft;
+        });
+      });
+
+      // 4. Textarea Destra
+      const rawFontRight = isSeparated ? appState.textSizeRight : appState.textSizeLeft;
+      const computedFontRight = isPreview ? Math.max(14, Math.round(rawFontRight * 0.35)) : rawFontRight;
+      const textToDisplayRight = isSeparated ? appState.liveTextRight : appState.liveTextLeft;
+      const escapedRight = escapeHTML(textToDisplayRight) || '<span class="opacity-25 italic font-normal">Nessun testo</span>';
+
+      targetElement.querySelectorAll('.column-right').forEach(col => {
+        col.querySelectorAll('.live-text-content').forEach(el => {
+          el.style.fontSize = `${computedFontRight}px`;
+          el.innerHTML = escapedRight;
+        });
+      });
+
+      // 5. Teleprompter
+      const prompterHTML = escapeHTML(appState.prompter.text).replace(/\n/g, '<br>') || '<span class="opacity-30 italic">Nessun copione inserito</span>';
+      targetElement.querySelectorAll('.prompter-text').forEach(el => {
+        el.innerHTML = prompterHTML;
+      });
+      targetElement.querySelectorAll('.prompter-status-badge').forEach(el => {
+        el.textContent = appState.prompter.isPlaying ? '▶ IN SCORRIMENTO' : '⏸ PAUSA';
+      });
+
+      // 6. Note
+      const notesHTML = escapeHTML(appState.notesText) || '<span class="opacity-30 italic">Nessuna scaletta inserita</span>';
+      targetElement.querySelectorAll('.notes-content').forEach(el => {
+        el.innerHTML = notesHTML;
+      });
+
+      // 7. Video Feed
+      attachVideoStream(targetElement);
+    }
+
+    // Generazione blocchi contenuti per colonna
+    function renderColumnContent(activeMods, isPreview, side) {
+      const isSingleMod = activeMods.length === 1;
+      const textToDisplay = side === 'right' ? appState.liveTextRight : appState.liveTextLeft;
+      const rawFontSize = side === 'right' ? appState.textSizeRight : appState.textSizeLeft;
+      const computedFontSize = isPreview ? Math.max(14, Math.round(rawFontSize * 0.35)) : rawFontSize;
+
+      // Calcolo font size orologio per anteprima e schermo pieno
+      const rawClockSize = appState.clockSize || 96;
+      const computedClockSize = isPreview ? Math.max(16, Math.round(rawClockSize * 0.35)) : rawClockSize;
+
+      // Dimensioni proporzionate per prompter e note in anteprima
+      const prompterFontClass = isSingleMod
+        ? (isPreview ? 'text-lg leading-snug' : 'text-3xl md:text-5xl leading-relaxed')
+        : (isPreview ? 'text-xs leading-snug' : 'text-xl md:text-2xl leading-relaxed');
+
+      const notesFontClass = isSingleMod
+        ? (isPreview ? 'text-sm' : 'text-2xl')
+        : (isPreview ? 'text-[11px]' : 'text-sm md:text-base');
+
+      let html = `<div class="w-full h-full flex flex-col gap-3 overflow-hidden">`;
+
+      activeMods.forEach(mod => {
+        switch (mod) {
+          case 'clock':
+            const { timeStr, dateStr } = getFormattedDateTime();
+            html += `
+              <div class="module-container flex-1 w-full rounded-2xl border border-white/10 flex flex-col items-center justify-center p-4 relative overflow-hidden backdrop-blur-sm bg-black/20 shadow-inner">
+                <div class="flex items-center gap-2 mb-1 opacity-70">
+                  <i data-lucide="clock" class="w-5 h-5"></i>
+                </div>
+                <div class="clock-display font-mono font-black tracking-tight leading-none" style="font-size: ${computedClockSize}px;">
+                  ${timeStr}
+                </div>
+                <div class="clock-date text-xs md:text-sm font-medium tracking-wider uppercase opacity-60 mt-3">
+                  ${dateStr}
+                </div>
+              </div>
+            `;
+            break;
+
+          case 'textarea':
+            html += `
+              <div class="module-container flex-1 w-full rounded-2xl border border-white/10 flex flex-col justify-center p-6 relative overflow-y-auto no-scrollbar backdrop-blur-sm bg-black/20 shadow-inner">
+                <div class="live-text-content font-extrabold tracking-normal leading-tight break-words text-center" style="font-size: ${computedFontSize}px;">
+                  ${escapeHTML(textToDisplay) || '<span class="opacity-25 italic font-normal">Nessun testo</span>'}
+                </div>
+              </div>
+            `;
+            break;
+
+          case 'prompter':
+            html += `
+              <div class="module-container flex-1 w-full rounded-2xl border border-white/10 flex flex-col p-4 md:p-5 relative overflow-hidden backdrop-blur-sm bg-black/20">
+                <div class="flex items-center justify-between pb-2 mb-2 border-b border-white/10 opacity-70">
+                  <div class="flex items-center gap-2">
+                    <i data-lucide="scroll-text" class="w-4 h-4"></i>
+                    <span class="text-xs font-bold uppercase tracking-wider">Teleprompter</span>
+                  </div>
+                  <span class="prompter-status-badge text-[10px] font-mono">${appState.prompter.isPlaying ? '▶ IN SCORRIMENTO' : '⏸ PAUSA'}</span>
+                </div>
+                <div class="prompter-scroller flex-1 overflow-y-auto no-scrollbar">
+                  <div class="prompter-text font-serif ${prompterFontClass} py-4 px-2 font-medium">
+                    ${escapeHTML(appState.prompter.text).replace(/\n/g, '<br>') || '<span class="opacity-30 italic">Nessun copione inserito</span>'}
+                  </div>
+                </div>
+              </div>
+            `;
+            break;
+
+          case 'webcam':
+            html += `
+              <div class="module-container flex-1 w-full rounded-2xl border border-white/10 flex flex-col relative overflow-hidden bg-black shadow-inner">
+                <div class="absolute top-2 left-2 z-10 px-2 py-0.5 rounded bg-black/60 border border-white/10 text-[10px] font-mono tracking-wider flex items-center gap-1.5 backdrop-blur text-white">
+                  <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                  <span>OBS FEED</span>
+                </div>
+                <video class="stage-video-element w-full h-full object-contain bg-black" autoplay playsinline muted></video>
+              </div>
+            `;
+            break;
+
+          case 'notes':
+            html += `
+              <div class="module-container flex-1 w-full rounded-2xl border border-white/10 flex flex-col p-4 md:p-5 relative overflow-y-auto no-scrollbar backdrop-blur-sm bg-black/20">
+                <div class="flex items-center gap-2 pb-2 mb-2 border-b border-white/10 opacity-70">
+                  <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                  <span class="text-xs font-bold uppercase tracking-wider">Scaletta / Note</span>
+                </div>
+                <div class="notes-content whitespace-pre-wrap font-sans ${notesFontClass} leading-relaxed opacity-95">
+                  ${escapeHTML(appState.notesText) || '<span class="opacity-30 italic">Nessuna scaletta inserita</span>'}
+                </div>
+              </div>
+            `;
+            break;
+        }
+      });
+
+      html += `</div>`;
+      return html;
+    }
+
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/[&<>'"]/g, tag => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        "'": '&#39;',
+        '"': '&quot;'
+      }[tag] || tag));
+    }
+
+    // ----------------------------------------------------
+    // WEBCAM & OBS VIRTUAL CAM FEED
+    // ----------------------------------------------------
+    async function startCamera(deviceId) {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          return;
+        }
+        if (localVideoStream) {
+          localVideoStream.getTracks().forEach(t => t.stop());
+        }
+        const constraints = {
+          video: deviceId ? { deviceId: { exact: deviceId } } : true,
+          audio: false
+        };
+        localVideoStream = await navigator.mediaDevices.getUserMedia(constraints);
+        attachVideoStream(document);
+      } catch (err) {
+        console.warn('Errore webcam/OBS:', err);
+      }
+    }
+
+    function stopCamera() {
+      if (localVideoStream) {
+        localVideoStream.getTracks().forEach(t => t.stop());
+        localVideoStream = null;
+      }
+      document.querySelectorAll('.stage-video-element').forEach(v => {
+        v.srcObject = null;
+      });
+    }
+
+    function attachVideoStream(root) {
+      try {
+        if (!localVideoStream && isStageWindow && window.opener) {
+          try {
+            if (window.opener.localVideoStream) {
+              localVideoStream = window.opener.localVideoStream;
+            }
+          } catch (e) {
+            // Accesso cross-origin a window.opener bloccato dal browser su file:// (silenzioso)
+          }
+        }
+        if (!localVideoStream || !root) return;
+        root.querySelectorAll('.stage-video-element').forEach(v => {
+          if (v.srcObject !== localVideoStream) {
+            v.srcObject = localVideoStream;
+            v.play().catch(() => { });
+          }
+        });
+      } catch (err) {
+        console.warn('Errore attachVideoStream:', err);
+      }
+    }
+
+    async function loadCameraDevices() {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+          return;
+        }
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const select = document.getElementById('cameraDeviceSelect');
+        if (!select) return;
+
+        select.innerHTML = '<option value="">-- Seleziona Telecamera / OBS Virtual Camera --</option>';
+        const videoInputs = devices.filter(d => d.kind === 'videoinput');
+        videoInputs.forEach((dev, idx) => {
+          const opt = document.createElement('option');
+          opt.value = dev.deviceId;
+          opt.textContent = dev.label || `Telecamera / Dispositivo ${idx + 1}`;
+          select.appendChild(opt);
+        });
+
+        if (appState.activeCameraId) {
+          select.value = appState.activeCameraId;
+        }
+      } catch (e) {
+        console.warn('Impossibile elencare dispositivi video:', e);
+      }
+    }
+
+    // ----------------------------------------------------
+    // TELEPROMPTER SCROLLING SYNC
+    // ----------------------------------------------------
+    let prompterScrollInterval = null;
+
+    function setupPrompterScrollElements(root) {
+      root.querySelectorAll('.prompter-scroller').forEach(box => {
+        box.scrollTop = appState.prompter.scrollPos || 0;
+        if (!box.dataset.hasScrollListener) {
+          box.dataset.hasScrollListener = 'true';
+          box.addEventListener('scroll', () => {
+            if (!appState.prompter.isPlaying) {
+              appState.prompter.scrollPos = box.scrollTop;
+            }
+          }, { passive: true });
+        }
+      });
+    }
+
+    function startPrompterEngine() {
+      if (prompterScrollInterval) clearInterval(prompterScrollInterval);
+
+      prompterScrollInterval = setInterval(() => {
+        if (!appState.prompter.isPlaying) return;
+
+        const scrollers = document.querySelectorAll('.prompter-scroller');
+        if (scrollers.length === 0) return;
+
+        const speed = appState.prompter.speed || 3;
+        appState.prompter.scrollPos = (appState.prompter.scrollPos || 0) + (speed * 0.7);
+
+        scrollers.forEach(el => {
+          const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight);
+          if (appState.prompter.scrollPos > maxScroll + 60) {
+            appState.prompter.scrollPos = maxScroll;
+          }
+          el.scrollTop = appState.prompter.scrollPos;
+        });
+      }, 30);
+    }
+
+    // ----------------------------------------------------
+    // CLOCK TICKER
+    // ----------------------------------------------------
+    let clockTickerInterval = null;
+    function startClockTicker() {
+      if (clockTickerInterval) return;
+      updateClockDisplays();
+      clockTickerInterval = setInterval(updateClockDisplays, 1000);
+    }
+    // Avvio immediato dell'orologio senza attendere altri listener
+    startClockTicker();
+
+    // ----------------------------------------------------
+    // GESTIONE UI REGIA
+    // ----------------------------------------------------
+    function initControlRoomUI() {
+      // Moduli checkbox
+      ['Clock', 'Textarea', 'Prompter', 'Webcam', 'Notes'].forEach(key => {
+        const prop = key.toLowerCase();
+        const el = document.getElementById('mod' + key);
+        if (el) {
+          el.checked = !!appState.modules[prop];
+          el.addEventListener('change', () => {
+            appState.modules[prop] = el.checked;
+            persistAndBroadcast();
+            refreshPreview();
+          });
+        }
+      });
+
+      // Slider Dimensione Orologio
+      const clockSlider = document.getElementById('clockSizeSlider');
+      const clockDisplay = document.getElementById('clockSizeDisplay');
+      if (clockSlider && clockDisplay) {
+        clockSlider.value = appState.clockSize || 96;
+        clockDisplay.textContent = (appState.clockSize || 96) + 'px';
+        clockSlider.addEventListener('input', (e) => {
+          appState.clockSize = parseInt(e.target.value, 10);
+          clockDisplay.textContent = appState.clockSize + 'px';
+          persistAndBroadcast();
+          refreshPreview();
+        });
+      }
+
+      // Textarea Principale (Sinistra)
+      const liveTextarea = document.getElementById('liveTextarea');
+      if (liveTextarea) {
+        liveTextarea.value = appState.liveTextLeft;
+        liveTextarea.addEventListener('input', (e) => {
+          appState.liveTextLeft = e.target.value;
+          persistAndBroadcast();
+          refreshPreview();
+        });
+      }
+
+      // Font Size Slider Principale
+      const sizeSlider = document.getElementById('textSizeSlider');
+      const sizeDisplay = document.getElementById('textSizeDisplay');
+      if (sizeSlider && sizeDisplay) {
+        sizeSlider.value = appState.textSizeLeft;
+        sizeDisplay.textContent = appState.textSizeLeft + 'px';
+        sizeSlider.addEventListener('input', (e) => {
+          appState.textSizeLeft = parseInt(e.target.value, 10);
+          sizeDisplay.textContent = appState.textSizeLeft + 'px';
+          persistAndBroadcast();
+          refreshPreview();
+        });
+      }
+
+      // Textarea Separata (Destra)
+      const liveTextareaRight = document.getElementById('liveTextareaRight');
+      if (liveTextareaRight) {
+        liveTextareaRight.value = appState.liveTextRight;
+        liveTextareaRight.addEventListener('input', (e) => {
+          appState.liveTextRight = e.target.value;
+          persistAndBroadcast();
+          refreshPreview();
+        });
+      }
+
+      // Font Size Slider Destra
+      const sizeSliderRight = document.getElementById('textSizeSliderRight');
+      const sizeDisplayRight = document.getElementById('textSizeDisplayRight');
+      if (sizeSliderRight && sizeDisplayRight) {
+        sizeSliderRight.value = appState.textSizeRight;
+        sizeDisplayRight.textContent = appState.textSizeRight + 'px';
+        sizeSliderRight.addEventListener('input', (e) => {
+          appState.textSizeRight = parseInt(e.target.value, 10);
+          sizeDisplayRight.textContent = appState.textSizeRight + 'px';
+          persistAndBroadcast();
+          refreshPreview();
+        });
+      }
+
+      // Color Pickers
+      const bgPicker = document.getElementById('pickerBgColor');
+      const textPicker = document.getElementById('pickerTextColor');
+      if (bgPicker && textPicker) {
+        syncColorPickerValues();
+        bgPicker.addEventListener('input', (e) => {
+          if (currentThemeEditTarget === 'left') {
+            appState.themeLeft.bg = e.target.value;
+          } else {
+            appState.themeRight.bg = e.target.value;
+          }
+          persistAndBroadcast();
+          refreshPreview();
+        });
+        textPicker.addEventListener('input', (e) => {
+          if (currentThemeEditTarget === 'left') {
+            appState.themeLeft.text = e.target.value;
+          } else {
+            appState.themeRight.text = e.target.value;
+          }
+          persistAndBroadcast();
+          refreshPreview();
+        });
+      }
+
+      // Prompter UI
+      const prompterTextarea = document.getElementById('prompterTextarea');
+      const prompterSpeed = document.getElementById('prompterSpeed');
+      const speedDisplay = document.getElementById('speedDisplay');
+      const btnPrompterPlay = document.getElementById('btnPrompterPlay');
+      const prompterPlayTxt = document.getElementById('prompterPlayTxt');
+      const btnPrompterReset = document.getElementById('btnPrompterReset');
+
+      if (prompterTextarea) {
+        prompterTextarea.value = appState.prompter.text;
+        prompterTextarea.addEventListener('input', (e) => {
+          appState.prompter.text = e.target.value;
+          persistAndBroadcast();
+          refreshPreview();
+        });
+      }
+
+      if (prompterSpeed && speedDisplay) {
+        prompterSpeed.value = appState.prompter.speed;
+        speedDisplay.textContent = appState.prompter.speed + 'x';
+        prompterSpeed.addEventListener('input', (e) => {
+          appState.prompter.speed = parseFloat(e.target.value);
+          speedDisplay.textContent = appState.prompter.speed + 'x';
+          persistAndBroadcast();
+        });
+      }
+
+      if (btnPrompterPlay) {
+        // Allinea lo stato iniziale del pulsante Gobbo
+        prompterPlayTxt.textContent = appState.prompter.isPlaying ? 'Pausa' : 'Avvia';
+        btnPrompterPlay.classList.toggle('bg-purple-600', !appState.prompter.isPlaying);
+        btnPrompterPlay.classList.toggle('bg-amber-600', appState.prompter.isPlaying);
+
+        btnPrompterPlay.addEventListener('click', () => {
+          appState.prompter.isPlaying = !appState.prompter.isPlaying;
+          prompterPlayTxt.textContent = appState.prompter.isPlaying ? 'Pausa' : 'Avvia';
+          btnPrompterPlay.classList.toggle('bg-purple-600', !appState.prompter.isPlaying);
+          btnPrompterPlay.classList.toggle('bg-amber-600', appState.prompter.isPlaying);
+          persistAndBroadcast();
+          refreshPreview();
+        });
+      }
+
+      if (btnPrompterReset) {
+        btnPrompterReset.addEventListener('click', () => {
+          appState.prompter.scrollPos = 0;
+          document.querySelectorAll('.prompter-scroller').forEach(el => el.scrollTop = 0);
+          persistAndBroadcast(true);
+        });
+      }
+
+      // Note UI
+      const notesTextarea = document.getElementById('notesTextarea');
+      if (notesTextarea) {
+        notesTextarea.value = appState.notesText;
+        notesTextarea.addEventListener('input', (e) => {
+          appState.notesText = e.target.value;
+          persistAndBroadcast();
+          refreshPreview();
+        });
+      }
+
+      // Camera UI
+      const camSelect = document.getElementById('cameraDeviceSelect');
+      const btnStartCam = document.getElementById('btnStartCam');
+      const btnStopCam = document.getElementById('btnStopCam');
+      const btnRefreshCams = document.getElementById('btnRefreshCams');
+
+      if (btnRefreshCams) btnRefreshCams.addEventListener('click', loadCameraDevices);
+      if (btnStartCam) {
+        btnStartCam.addEventListener('click', () => {
+          const selected = camSelect ? camSelect.value : '';
+          appState.activeCameraId = selected;
+          startCamera(selected);
+          appState.modules.webcam = true;
+          document.getElementById('modWebcam').checked = true;
+          persistAndBroadcast();
+          refreshPreview();
+        });
+      }
+      if (btnStopCam) {
+        btnStopCam.addEventListener('click', stopCamera);
+      }
+
+      // Schermo 2 Finestra Pop-up
+      const btnOpenStage = document.getElementById('btnOpenStageWindow');
+      if (btnOpenStage) {
+        btnOpenStage.addEventListener('click', () => {
+          let winUrl;
+          try {
+            const url = new URL(window.location.href);
+            url.searchParams.set('stage', 'true');
+            winUrl = url.href;
+          } catch (e) {
+            winUrl = window.location.pathname + '?stage=true';
+          }
+          const stageWin = window.open(
+            winUrl,
+            'StageConfidenceMonitorWindow',
+            'width=1280,height=720,menubar=no,toolbar=no,location=no,status=no'
+          );
+          if (stageWin) stageWin.focus();
+        });
+      }
+
+      // Toggle anteprima
+      const btnTogglePreview = document.getElementById('btnToggleRegiaPreview');
+      const previewWrapper = document.getElementById('regiaPreviewWrapper');
+      const txtTogglePreview = document.getElementById('txtToggleRegiaPreview');
+      if (btnTogglePreview && previewWrapper) {
+        btnTogglePreview.addEventListener('click', () => {
+          previewWrapper.classList.toggle('hidden');
+          const isHidden = previewWrapper.classList.contains('hidden');
+          txtTogglePreview.textContent = isHidden ? 'Mostra Anteprima' : 'Nascondi Anteprima';
+        });
+      }
+
+      // Fullscreen
+      const btnFullscreen = document.getElementById('btnFullscreen');
+      if (btnFullscreen) {
+        btnFullscreen.addEventListener('click', () => {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(() => { });
+          } else {
+            document.exitFullscreen().catch(() => { });
+          }
+        });
+      }
+
+      updateColumnModeUI();
+    }
+
+    function refreshPreview() {
+      const preview = document.getElementById('previewContainer');
+      if (preview) {
+        renderDisplay(preview, true);
+      }
+    }
+
+    function syncColorPickerValues() {
+      const bgPicker = document.getElementById('pickerBgColor');
+      const textPicker = document.getElementById('pickerTextColor');
+      if (!bgPicker || !textPicker) return;
+
+      const activeTheme = currentThemeEditTarget === 'left' ? appState.themeLeft : appState.themeRight;
+      bgPicker.value = activeTheme.bg;
+      textPicker.value = activeTheme.text;
+    }
+
+    // ----------------------------------------------------
+    // METODI RAPIDI DI CONFIGURAZIONE
+    // ----------------------------------------------------
+    window.setClockSizePreset = function (px) {
+      appState.clockSize = px;
+      const clockSlider = document.getElementById('clockSizeSlider');
+      const clockDisplay = document.getElementById('clockSizeDisplay');
+      if (clockSlider) clockSlider.value = px;
+      if (clockDisplay) clockDisplay.textContent = px + 'px';
+      persistAndBroadcast();
+      refreshPreview();
+    };
+
+    window.setPrompterSpeedPreset = function (val) {
+      appState.prompter.speed = val;
+      const speedSlider = document.getElementById('prompterSpeed');
+      const speedDisplay = document.getElementById('speedDisplay');
+      if (speedSlider) speedSlider.value = val;
+      if (speedDisplay) speedDisplay.textContent = val + 'x';
+      persistAndBroadcast();
+    };
+
+    window.setSoloMode = function (mode) {
+      if (mode === 'all') {
+        appState.modules.clock = true;
+        appState.modules.textarea = true;
+        appState.modules.prompter = true;
+        appState.modules.notes = true;
+        appState.modules.webcam = false;
+        stopCamera();
+      } else {
+        Object.keys(appState.modules).forEach(k => {
+          appState.modules[k] = (k === mode);
+        });
+        if (mode === 'webcam') {
+          if (!localVideoStream) {
+            startCamera(appState.activeCameraId || '');
+          }
+        } else {
+          stopCamera();
+        }
+      }
+
+      ['Clock', 'Textarea', 'Prompter', 'Webcam', 'Notes'].forEach(key => {
+        const el = document.getElementById('mod' + key);
+        if (el) el.checked = !!appState.modules[key.toLowerCase()];
+      });
+
+      persistAndBroadcast();
+      refreshPreview();
+    };
+
+    function syncControlRoomInputs() {
+      if (isStageWindow) return;
+
+      ['Clock', 'Textarea', 'Prompter', 'Webcam', 'Notes'].forEach(key => {
+        const prop = key.toLowerCase();
+        const el = document.getElementById('mod' + key);
+        if (el && el !== document.activeElement) el.checked = !!appState.modules[prop];
+      });
+
+      const clockSlider = document.getElementById('clockSizeSlider');
+      const clockDisplay = document.getElementById('clockSizeDisplay');
+      if (clockSlider && clockSlider !== document.activeElement) {
+        clockSlider.value = appState.clockSize || 96;
+      }
+      if (clockDisplay) clockDisplay.textContent = (appState.clockSize || 96) + 'px';
+
+      const liveTextarea = document.getElementById('liveTextarea');
+      if (liveTextarea && liveTextarea !== document.activeElement) {
+        liveTextarea.value = appState.liveTextLeft;
+      }
+
+      const sizeSlider = document.getElementById('textSizeSlider');
+      const sizeDisplay = document.getElementById('textSizeDisplay');
+      if (sizeSlider && sizeSlider !== document.activeElement) {
+        sizeSlider.value = appState.textSizeLeft;
+      }
+      if (sizeDisplay) sizeDisplay.textContent = appState.textSizeLeft + 'px';
+
+      const liveTextareaRight = document.getElementById('liveTextareaRight');
+      if (liveTextareaRight && liveTextareaRight !== document.activeElement) {
+        liveTextareaRight.value = appState.liveTextRight;
+      }
+
+      const sizeSliderRight = document.getElementById('textSizeSliderRight');
+      const sizeDisplayRight = document.getElementById('textSizeDisplayRight');
+      if (sizeSliderRight && sizeDisplayRight) {
+        if (sizeSliderRight !== document.activeElement) sizeSliderRight.value = appState.textSizeRight;
+        sizeDisplayRight.textContent = appState.textSizeRight + 'px';
+      }
+
+      const prompterTextarea = document.getElementById('prompterTextarea');
+      if (prompterTextarea && prompterTextarea !== document.activeElement) {
+        prompterTextarea.value = appState.prompter.text;
+      }
+      const prompterSpeed = document.getElementById('prompterSpeed');
+      const speedDisplay = document.getElementById('speedDisplay');
+      if (prompterSpeed && prompterSpeed !== document.activeElement) {
+        prompterSpeed.value = appState.prompter.speed;
+      }
+      if (speedDisplay) speedDisplay.textContent = appState.prompter.speed + 'x';
+
+      const btnPrompterPlay = document.getElementById('btnPrompterPlay');
+      const prompterPlayTxt = document.getElementById('prompterPlayTxt');
+      if (btnPrompterPlay && prompterPlayTxt) {
+        prompterPlayTxt.textContent = appState.prompter.isPlaying ? 'Pausa' : 'Avvia';
+        btnPrompterPlay.classList.toggle('bg-purple-600', !appState.prompter.isPlaying);
+        btnPrompterPlay.classList.toggle('bg-amber-600', appState.prompter.isPlaying);
+      }
+
+      const notesTextarea = document.getElementById('notesTextarea');
+      if (notesTextarea && notesTextarea !== document.activeElement) {
+        notesTextarea.value = appState.notesText;
+      }
+
+      syncColorPickerValues();
+      updateColumnModeUI();
+    }
+
+    function setupKeyboardShortcuts() {
+      window.addEventListener('keydown', (e) => {
+        // Ignora scorciatoie se l'utente sta scrivendo in un campo di testo
+        const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+        if (activeTag === 'textarea' || activeTag === 'input' || document.activeElement?.isContentEditable) {
+          return;
+        }
+
+        // F: Toggle Schermo Intero
+        if (e.key === 'f' || e.key === 'F') {
+          e.preventDefault();
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(() => { });
+          } else {
+            document.exitFullscreen().catch(() => { });
+          }
+          return;
+        }
+
+        // Spazio: Avvia / Metti in Pausa Teleprompter
+        if (e.code === 'Space') {
+          e.preventDefault();
+          appState.prompter.isPlaying = !appState.prompter.isPlaying;
+          persistAndBroadcast();
+          refreshPreview();
+          syncControlRoomInputs();
+          return;
+        }
+
+        // R: Riavvolgi Teleprompter all'inizio
+        if (e.key === 'r' || e.key === 'R') {
+          e.preventDefault();
+          appState.prompter.scrollPos = 0;
+          document.querySelectorAll('.prompter-scroller').forEach(el => el.scrollTop = 0);
+          persistAndBroadcast(true);
+          return;
+        }
+
+        // + / -: Velocità Scorrimento Gobbo
+        if (e.key === '+' || e.key === '=') {
+          e.preventDefault();
+          const curr = appState.prompter.speed || 3;
+          const step = curr < 1 ? 0.25 : 0.5;
+          appState.prompter.speed = parseFloat(Math.min(15, curr + step).toFixed(2));
+          persistAndBroadcast();
+          syncControlRoomInputs();
+          return;
+        }
+        if (e.key === '-' || e.key === '_') {
+          e.preventDefault();
+          const curr = appState.prompter.speed || 3;
+          const step = curr <= 1 ? 0.25 : 0.5;
+          appState.prompter.speed = parseFloat(Math.max(0.25, curr - step).toFixed(2));
+          persistAndBroadcast();
+          syncControlRoomInputs();
+          return;
+        }
+      });
+    }
+
+    window.setColumnMirrorMode = function (mode) {
+      appState.columnMode = mode;
+      updateColumnModeUI();
+      persistAndBroadcast();
+      refreshPreview();
+    };
+
+    function updateColumnModeUI() {
+      const isSeparated = appState.columnMode === 'mirror-separated';
+      const isMirrorComplete = appState.columnMode === 'mirror-complete';
+      const isSingle = appState.columnMode === 'single';
+
+      const btnSingle = document.getElementById('modeSingleCol');
+      const btnComplete = document.getElementById('modeMirrorComplete');
+      const btnSep = document.getElementById('modeMirrorSeparated');
+
+      if (btnSingle && btnComplete && btnSep) {
+        btnSingle.className = isSingle
+          ? 'mirror-btn p-2 rounded-lg bg-zinc-950 border border-emerald-500/80 text-emerald-400 text-center font-bold'
+          : 'mirror-btn p-2 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-400 text-center font-medium';
+
+        btnComplete.className = isMirrorComplete
+          ? 'mirror-btn p-2 rounded-lg bg-zinc-950 border border-emerald-500/80 text-emerald-400 text-center font-bold'
+          : 'mirror-btn p-2 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-400 text-center font-medium';
+
+        btnSep.className = isSeparated
+          ? 'mirror-btn p-2 rounded-lg bg-zinc-950 border border-emerald-500/80 text-emerald-400 text-center font-bold'
+          : 'mirror-btn p-2 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-400 text-center font-medium';
+      }
+
+      // Mostra o nascondi la seconda textarea e il target colore
+      const sepWrapper = document.getElementById('wrapperSeparatedTextarea');
+      const themeSelector = document.getElementById('themeColumnSelector');
+      if (sepWrapper) sepWrapper.classList.toggle('hidden', !isSeparated);
+      if (themeSelector) themeSelector.classList.toggle('hidden', !isSeparated);
+    }
+
+    window.setColorTarget = function (target) {
+      currentThemeEditTarget = target;
+      const btnLeft = document.getElementById('btnColorTargetLeft');
+      const btnRight = document.getElementById('btnColorTargetRight');
+
+      if (target === 'left') {
+        btnLeft.className = 'px-2.5 py-1 rounded bg-emerald-600 text-white font-bold text-xs';
+        btnRight.className = 'px-2.5 py-1 rounded bg-zinc-800 text-zinc-400 font-medium text-xs';
+      } else {
+        btnLeft.className = 'px-2.5 py-1 rounded bg-zinc-800 text-zinc-400 font-medium text-xs';
+        btnRight.className = 'px-2.5 py-1 rounded bg-sky-600 text-white font-bold text-xs';
+      }
+
+      syncColorPickerValues();
+    };
+
+    window.applyPresetTheme = function (bg, text) {
+      if (currentThemeEditTarget === 'left') {
+        appState.themeLeft.bg = bg;
+        appState.themeLeft.text = text;
+      } else {
+        appState.themeRight.bg = bg;
+        appState.themeRight.text = text;
+      }
+      syncColorPickerValues();
+      persistAndBroadcast();
+      refreshPreview();
+    };
+
+    window.insertQuickPreset = function (msg) {
+      const textarea = document.getElementById('liveTextarea');
+      if (textarea) {
+        textarea.value = msg;
+        appState.liveTextLeft = msg;
+        persistAndBroadcast();
+        refreshPreview();
+      }
+    };
+
+    window.clearLiveText = function (side) {
+      if (side === 'left') {
+        const textarea = document.getElementById('liveTextarea');
+        if (textarea) textarea.value = '';
+        appState.liveTextLeft = '';
+      } else {
+        const textarea = document.getElementById('liveTextareaRight');
+        if (textarea) textarea.value = '';
+        appState.liveTextRight = '';
+      }
+      persistAndBroadcast();
+      refreshPreview();
+    };
+
+    // ----------------------------------------------------
+    // ASCOLTO SINCRONIZZAZIONE (BROADCAST & LOCALSTORAGE)
+    // ----------------------------------------------------
+    channel.onmessage = (event) => {
+      const data = event.data;
+      if (data && data.type === 'SYNC_STATE') {
+        appState = data.state;
+        if (isStageWindow) {
+          const stageContainer = document.getElementById('stageContainer');
+          renderDisplay(stageContainer, false);
+          if (data.syncPrompterPos) {
+            setupPrompterScrollElements(stageContainer);
+          }
+          if (appState.modules.webcam && !localVideoStream) {
+            startCamera(appState.activeCameraId || '');
+          } else if (!appState.modules.webcam && localVideoStream) {
+            stopCamera();
+          }
+        } else {
+          refreshPreview();
+          syncControlRoomInputs();
+        }
+      }
+    };
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STATE_STORAGE_KEY && e.newValue) {
+        try {
+          appState = JSON.parse(e.newValue);
+          if (isStageWindow) {
+            const stageContainer = document.getElementById('stageContainer');
+            renderDisplay(stageContainer, false);
+            if (appState.modules.webcam && !localVideoStream) {
+              startCamera(appState.activeCameraId || '');
+            } else if (!appState.modules.webcam && localVideoStream) {
+              stopCamera();
+            }
+          } else {
+            refreshPreview();
+            syncControlRoomInputs();
+          }
+        } catch (err) { }
+      }
+    });
+
+    // ----------------------------------------------------
+    // BOOTSTRAP APPLICAZIONE
+    // ----------------------------------------------------
+    window.onload = function () {
+      try {
+        loadSavedState();
+      } catch (e) {
+        console.warn(e);
+      }
+
+      if (isStageWindow) {
+        // Modalità Solo Schermo 2
+        try {
+          document.getElementById('controlHeader')?.classList.add('hidden');
+          document.getElementById('controlRoot')?.classList.add('hidden');
+          document.getElementById('stageRoot')?.classList.remove('hidden');
+
+          const stageContainer = document.getElementById('stageContainer');
+          renderDisplay(stageContainer, false);
+        } catch (e) {
+          console.error('Errore render stageContainer:', e);
+        }
+
+        if (appState.modules.webcam) {
+          try {
+            startCamera(appState.activeCameraId || '');
+          } catch (e) { }
+        }
+
+        // Doppio click per Fullscreen
+        window.addEventListener('dblclick', () => {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(() => { });
+          } else {
+            document.exitFullscreen().catch(() => { });
+          }
+        });
+      } else {
+        // Modalità Console di Regia
+        try {
+          initControlRoomUI();
+          refreshPreview();
+          loadCameraDevices();
+        } catch (e) {
+          console.error('Errore init regia:', e);
+        }
+      }
+
+      startClockTicker();
+      try {
+        startPrompterEngine();
+      } catch (e) { }
+      try {
+        setupKeyboardShortcuts();
+      } catch (e) { }
+      try {
+        initIcons();
+      } catch (e) { }
+    };
+  </script>
+</body>
+
+</html>
