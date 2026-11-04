@@ -33,58 +33,51 @@
 
 <body class="bg-zinc-950 text-zinc-100 font-sans antialiased select-none overflow-x-hidden min-h-screen">
 
-  <!-- ========================================== -->
-  <!-- BARRA DI REGIA SUPERIORE (Solo vista Console) -->
-  <!-- ========================================== -->
   <header id="controlHeader"
-    class="border-b border-zinc-800 bg-zinc-900/95 backdrop-blur sticky top-0 z-50 px-4 py-2.5 flex items-center justify-between shadow-lg">
+    class="border-b border-zinc-800/90 bg-zinc-950/80 backdrop-blur sticky top-0 z-50 px-4 py-2.5 flex items-center justify-between">
     <div class="flex items-center gap-3">
-      <div class="flex items-center gap-2">
-        <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
-        <h1 class="font-black text-lg tracking-wide uppercase flex items-center gap-2 text-zinc-100">
-          <i data-lucide="tv-2" class="w-5 h-5 text-emerald-400"></i>
-          Studio Prompt <span
-            class="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono font-semibold border border-emerald-500/30">MONITOR
-            SPIA REGIA</span>
+      <div class="flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#f38020]"></span>
+        <h1 class="font-bold text-sm tracking-tight text-zinc-100 flex items-center gap-1.5">
+          Studio Prompt
+          <span class="text-zinc-600 font-normal">/</span>
+          <span class="text-zinc-400 font-normal text-xs">Console Regia</span>
         </h1>
       </div>
-      <div class="hidden md:flex items-center gap-3 text-xs text-zinc-400 border-l border-zinc-800 pl-3">
-        <span class="flex items-center gap-1.5 text-emerald-400 font-mono">
-          <i data-lucide="radio" class="w-3.5 h-3.5"></i> CANALE LIVE SYNC ATTIVO
+      <div class="hidden md:flex items-center gap-2.5 text-xs text-zinc-400 border-l border-zinc-800/80 pl-3">
+        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 font-mono text-[11px] text-zinc-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          LIVE SYNC
         </span>
-        <span class="text-zinc-500 font-mono text-[11px] border-l border-zinc-800/80 pl-3 hidden lg:inline">
-          Scorciatoie: <kbd class="px-1 py-0.5 rounded bg-zinc-800 text-zinc-300">Spazio</kbd> Gobbo &bull; <kbd
-            class="px-1 py-0.5 rounded bg-zinc-800 text-zinc-300">F</kbd> Fullscreen &bull; <kbd
-            class="px-1 py-0.5 rounded bg-zinc-800 text-zinc-300">R</kbd> Riavvolgi
+        <span class="text-zinc-500 font-mono text-[11px] hidden lg:inline">
+          <kbd class="px-1 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-400">Space</kbd> Gobbo &bull;
+          <kbd class="px-1 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-400">F</kbd> Fullscreen &bull;
+          <kbd class="px-1 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-400">R</kbd> Reset
         </span>
       </div>
     </div>
 
-    <!-- Azioni Schermo 2 & Anteprima -->
     <div class="flex items-center gap-2">
       <button id="btnOpenStageWindow"
-        class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-semibold text-xs shadow-md transition">
-        <i data-lucide="external-link" class="w-4 h-4"></i>
+        class="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#f38020] hover:bg-[#e07116] active:scale-[0.98] text-white font-medium text-xs shadow-sm transition">
+        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
         <span>Apri Monitor Spia</span>
       </button>
 
       <button id="btnToggleRegiaPreview"
-        class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 active:scale-95 text-zinc-200 text-xs font-medium border border-zinc-700 transition">
-        <i data-lucide="eye" class="w-4 h-4"></i>
+        class="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 active:scale-[0.98] text-zinc-300 text-xs font-medium border border-zinc-800 transition">
+        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
         <span id="txtToggleRegiaPreview">Nascondi Anteprima</span>
       </button>
 
       <button id="btnFullscreen" title="Schermo Intero"
-        class="p-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700">
+        class="p-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 border border-zinc-800 transition">
         <i data-lucide="maximize" class="w-4 h-4"></i>
       </button>
     </div>
   </header>
 
-  <!-- ======================================================== -->
-  <!-- MODALITÀ DISPLAY SPIA STANDALONE (SCHERMO SECONDO/PALCO) -->
-  <!-- ======================================================== -->
-  <main id="stageRoot" class="hidden w-screen h-screen overflow-hidden flex flex-col relative select-none">
+<main id="stageRoot" class="hidden w-screen h-screen overflow-hidden flex flex-col relative select-none">
     <!-- Monitor Spia Content Canvas (Dinamico a Colonna Singola o 2 Colonne Duplicate) -->
     <div id="stageContainer" class="w-full h-full flex transition-colors duration-200">
       <!-- Rendering dinamico colonne -->
@@ -97,252 +90,229 @@
     </div>
   </main>
 
-  <!-- ======================================================== -->
-  <!-- CONSOLE DI REGIA / CONTROLLO PRINCIPALE                  -->
-  <!-- ======================================================== -->
-  <main id="controlRoot" class="p-4 max-w-[1920px] mx-auto flex flex-col lg:flex-row gap-5 pb-16">
+  <main id="controlRoot" class="p-4 max-w-[1920px] mx-auto flex flex-col lg:flex-row gap-4 pb-16">
+    <section class="w-full lg:w-[460px] xl:w-[480px] shrink-0 flex flex-col gap-3.5">
 
-    <!-- COLONNA CONFIGURAZIONE E CONTROLLO (SINISTRA) -->
-    <section class="w-full lg:w-[480px] xl:w-[520px] shrink-0 flex flex-col gap-4">
-
-      <!-- CARD 1: SELEZIONE MODULI -->
-      <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 shadow-sm">
-        <div class="flex items-center justify-between mb-3 border-b border-zinc-800/80 pb-2">
-          <h2 class="text-xs font-bold tracking-wider uppercase text-zinc-200 flex items-center gap-2">
-            <i data-lucide="layout-grid" class="w-4 h-4 text-emerald-400"></i> Moduli Visibili
-          </h2>
-          <span class="text-[11px] text-zinc-400">Attiva singoli o combinati</span>
+      <div class="bg-zinc-900/60 border border-zinc-800/90 rounded-lg p-3.5 shadow-sm">
+        <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-zinc-800/70">
+          <div class="flex items-center gap-2">
+            <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-zinc-400"></i>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-200">Moduli Visibili</h2>
+          </div>
+          <span class="font-mono text-[10px] text-zinc-500 uppercase">Configuration</span>
         </div>
 
-        <!-- Switch Moduli -->
-        <div class="grid grid-cols-2 gap-2 text-xs">
-          <!-- Orologio -->
+        <div class="grid grid-cols-2 gap-1.5 text-xs">
           <label
-            class="flex items-center justify-between p-2.5 rounded-lg bg-zinc-950/70 border border-zinc-800 hover:border-zinc-700 cursor-pointer">
-            <span class="flex items-center gap-2 font-medium">
-              <i data-lucide="clock" class="w-4 h-4 text-sky-400"></i> Orologio Sistema
+            class="flex items-center justify-between p-2 rounded-md bg-zinc-950/70 border border-zinc-800/80 hover:border-zinc-700 hover:bg-zinc-900/50 cursor-pointer transition">
+            <span class="flex items-center gap-2 font-medium text-zinc-300">
+              <i data-lucide="clock" class="w-3.5 h-3.5 text-zinc-400"></i> Orologio
             </span>
             <input type="checkbox" id="modClock"
-              class="rounded border-zinc-700 bg-zinc-900 text-emerald-500 focus:ring-0 w-4 h-4 cursor-pointer" checked>
+              class="rounded border-zinc-700 bg-zinc-900 text-[#f38020] focus:ring-0 w-3.5 h-3.5 cursor-pointer" checked>
           </label>
 
-          <!-- Textarea / Messaggi Rapidi -->
           <label
-            class="flex items-center justify-between p-2.5 rounded-lg bg-zinc-950/70 border border-zinc-800 hover:border-zinc-700 cursor-pointer">
-            <span class="flex items-center gap-2 font-medium">
-              <i data-lucide="message-square" class="w-4 h-4 text-amber-400"></i> Textarea Rapida
+            class="flex items-center justify-between p-2 rounded-md bg-zinc-950/70 border border-zinc-800/80 hover:border-zinc-700 hover:bg-zinc-900/50 cursor-pointer transition">
+            <span class="flex items-center gap-2 font-medium text-zinc-300">
+              <i data-lucide="message-square" class="w-3.5 h-3.5 text-zinc-400"></i> Textarea
             </span>
             <input type="checkbox" id="modTextarea"
-              class="rounded border-zinc-700 bg-zinc-900 text-emerald-500 focus:ring-0 w-4 h-4 cursor-pointer" checked>
+              class="rounded border-zinc-700 bg-zinc-900 text-[#f38020] focus:ring-0 w-3.5 h-3.5 cursor-pointer" checked>
           </label>
 
-          <!-- Gobbo / Teleprompter -->
           <label
-            class="flex items-center justify-between p-2.5 rounded-lg bg-zinc-950/70 border border-zinc-800 hover:border-zinc-700 cursor-pointer">
-            <span class="flex items-center gap-2 font-medium">
-              <i data-lucide="scroll-text" class="w-4 h-4 text-purple-400"></i> Gobbo (Scroll)
+            class="flex items-center justify-between p-2 rounded-md bg-zinc-950/70 border border-zinc-800/80 hover:border-zinc-700 hover:bg-zinc-900/50 cursor-pointer transition">
+            <span class="flex items-center gap-2 font-medium text-zinc-300">
+              <i data-lucide="scroll-text" class="w-3.5 h-3.5 text-zinc-400"></i> Gobbo
             </span>
             <input type="checkbox" id="modPrompter"
-              class="rounded border-zinc-700 bg-zinc-900 text-emerald-500 focus:ring-0 w-4 h-4 cursor-pointer">
+              class="rounded border-zinc-700 bg-zinc-900 text-[#f38020] focus:ring-0 w-3.5 h-3.5 cursor-pointer">
           </label>
 
-          <!-- Proiezione Webcam / OBS -->
           <label
-            class="flex items-center justify-between p-2.5 rounded-lg bg-zinc-950/70 border border-zinc-800 hover:border-zinc-700 cursor-pointer">
-            <span class="flex items-center gap-2 font-medium">
-              <i data-lucide="video" class="w-4 h-4 text-rose-400"></i> OBS / Webcam Feed
+            class="flex items-center justify-between p-2 rounded-md bg-zinc-950/70 border border-zinc-800/80 hover:border-zinc-700 hover:bg-zinc-900/50 cursor-pointer transition">
+            <span class="flex items-center gap-2 font-medium text-zinc-300">
+              <i data-lucide="video" class="w-3.5 h-3.5 text-zinc-400"></i> OBS / Video
             </span>
             <input type="checkbox" id="modWebcam"
-              class="rounded border-zinc-700 bg-zinc-900 text-emerald-500 focus:ring-0 w-4 h-4 cursor-pointer">
+              class="rounded border-zinc-700 bg-zinc-900 text-[#f38020] focus:ring-0 w-3.5 h-3.5 cursor-pointer">
           </label>
 
-          <!-- Note / Scaletta -->
           <label
-            class="flex items-center justify-between p-2.5 rounded-lg bg-zinc-950/70 border border-zinc-800 hover:border-zinc-700 cursor-pointer col-span-2">
-            <span class="flex items-center gap-2 font-medium">
-              <i data-lucide="clipboard-list" class="w-4 h-4 text-emerald-400"></i> Note Regia / Scaletta
+            class="flex items-center justify-between p-2 rounded-md bg-zinc-950/70 border border-zinc-800/80 hover:border-zinc-700 hover:bg-zinc-900/50 cursor-pointer col-span-2 transition">
+            <span class="flex items-center gap-2 font-medium text-zinc-300">
+              <i data-lucide="clipboard-list" class="w-3.5 h-3.5 text-zinc-400"></i> Note Regia / Scaletta
             </span>
             <input type="checkbox" id="modNotes"
-              class="rounded border-zinc-700 bg-zinc-900 text-emerald-500 focus:ring-0 w-4 h-4 cursor-pointer">
+              class="rounded border-zinc-700 bg-zinc-900 text-[#f38020] focus:ring-0 w-3.5 h-3.5 cursor-pointer">
           </label>
         </div>
 
-        <!-- Selettori Rapidi: Solo Uno o Tutti -->
-        <div class="mt-3 pt-3 border-t border-zinc-800 flex items-center justify-between gap-1">
-          <span class="text-[11px] text-zinc-400 font-medium">Modalità Solo:</span>
-          <div class="flex gap-1.5 flex-wrap">
-            <button class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-[11px] text-zinc-300"
+        <div class="mt-2.5 pt-2.5 border-t border-zinc-800/70 flex items-center justify-between gap-1">
+          <span class="text-[11px] font-mono text-zinc-500">Solo:</span>
+          <div class="inline-flex rounded-md border border-zinc-800/90 bg-zinc-950 p-0.5 gap-0.5">
+            <button class="px-2 py-0.5 rounded text-[11px] text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/70 font-mono transition"
               onclick="setSoloMode('clock')">Ora</button>
-            <button class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-[11px] text-zinc-300"
-              onclick="setSoloMode('textarea')">Textarea</button>
-            <button class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-[11px] text-zinc-300"
+            <button class="px-2 py-0.5 rounded text-[11px] text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/70 font-mono transition"
+              onclick="setSoloMode('textarea')">Text</button>
+            <button class="px-2 py-0.5 rounded text-[11px] text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/70 font-mono transition"
               onclick="setSoloMode('prompter')">Gobbo</button>
-            <button class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-[11px] text-zinc-300"
+            <button class="px-2 py-0.5 rounded text-[11px] text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/70 font-mono transition"
               onclick="setSoloMode('notes')">Note</button>
-            <button class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-[11px] text-zinc-300"
+            <button class="px-2 py-0.5 rounded text-[11px] text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/70 font-mono transition"
               onclick="setSoloMode('webcam')">OBS</button>
-            <button
-              class="px-2 py-0.5 rounded bg-emerald-900/60 border border-emerald-700/50 hover:bg-emerald-800 text-[11px] text-emerald-300 font-semibold"
-              onclick="setSoloMode('all')">Tutte</button>
+            <button class="px-2 py-0.5 rounded text-[11px] text-zinc-200 bg-zinc-800 hover:bg-zinc-700 font-mono transition"
+              onclick="setSoloMode('all')">Tutti</button>
           </div>
         </div>
       </div>
 
-      <!-- CARD 2: DIMENSIONE OROLOGIO SCALABILE (NUOVA SEZIONE) -->
-      <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 shadow-sm">
-        <div class="flex items-center justify-between mb-3 border-b border-zinc-800/80 pb-2">
-          <h2 class="text-xs font-bold tracking-wider uppercase text-zinc-200 flex items-center gap-2">
-            <i data-lucide="clock" class="w-4 h-4 text-sky-400"></i> Dimensione Orologio
-          </h2>
-          <span id="clockSizeDisplay" class="font-mono text-sky-400 text-xs font-bold">96px</span>
+      <div class="bg-zinc-900/60 border border-zinc-800/90 rounded-lg p-3.5 shadow-sm">
+        <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-zinc-800/70">
+          <div class="flex items-center gap-2">
+            <i data-lucide="clock" class="w-3.5 h-3.5 text-zinc-400"></i>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-200">Dimensione Orologio</h2>
+          </div>
+          <span id="clockSizeDisplay" class="font-mono text-[#f38020] text-xs font-semibold bg-zinc-950 px-2 py-0.5 rounded border border-zinc-800">96px</span>
         </div>
 
-        <div class="space-y-3">
-          <div class="flex items-center gap-3 bg-zinc-950 p-2.5 rounded-lg border border-zinc-800">
-            <span class="text-xs text-zinc-400">Scala:</span>
+        <div class="space-y-2.5">
+          <div class="flex items-center gap-3 bg-zinc-950 p-2 rounded-md border border-zinc-800/80">
+            <span class="text-xs text-zinc-400 font-mono">Scala</span>
             <input type="range" id="clockSizeSlider" min="24" max="260" step="4" value="96"
-              class="w-full accent-sky-500 cursor-pointer">
+              class="w-full accent-[#f38020] cursor-pointer">
           </div>
 
-          <!-- Preset Rapidi per l'Orologio -->
-          <div class="grid grid-cols-4 gap-1.5 text-xs">
-            <button class="p-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-center font-medium"
+          <div class="grid grid-cols-4 gap-1.5 text-xs font-mono">
+            <button class="py-1 px-1.5 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800/90 text-zinc-300 text-center transition"
               onclick="setClockSizePreset(48)">
-              48px<br><span class="text-[9px] text-zinc-400">Normale</span>
+              48px <span class="text-[9px] text-zinc-500 block font-sans">SM</span>
             </button>
-            <button class="p-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-center font-medium"
+            <button class="py-1 px-1.5 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800/90 text-zinc-300 text-center transition"
               onclick="setClockSizePreset(96)">
-              96px<br><span class="text-[9px] text-zinc-400">Grande</span>
+              96px <span class="text-[9px] text-zinc-500 block font-sans">MD</span>
             </button>
-            <button class="p-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-center font-medium"
+            <button class="py-1 px-1.5 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800/90 text-zinc-300 text-center transition"
               onclick="setClockSizePreset(150)">
-              150px<br><span class="text-[9px] text-zinc-400">Gigante</span>
+              150px <span class="text-[9px] text-zinc-500 block font-sans">LG</span>
             </button>
-            <button class="p-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-center font-medium"
+            <button class="py-1 px-1.5 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800/90 text-zinc-300 text-center transition"
               onclick="setClockSizePreset(220)">
-              220px<br><span class="text-[9px] text-zinc-400">Full</span>
+              220px <span class="text-[9px] text-zinc-500 block font-sans">XL</span>
             </button>
           </div>
         </div>
       </div>
 
-      <!-- CARD 3: MIRRORING A DUE COLONNE (DUPLICAZIONE SX / DX) -->
-      <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 shadow-sm">
-        <div class="flex items-center justify-between mb-3 border-b border-zinc-800/80 pb-2">
-          <h2 class="text-xs font-bold tracking-wider uppercase text-zinc-200 flex items-center gap-2">
-            <i data-lucide="columns-2" class="w-4 h-4 text-sky-400"></i> Mirroring Colonne Uguali (Affiancate)
-          </h2>
-          <span class="text-[11px] text-zinc-400">Duplicazione layout</span>
+      <div class="bg-zinc-900/60 border border-zinc-800/90 rounded-lg p-3.5 shadow-sm">
+        <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-zinc-800/70">
+          <div class="flex items-center gap-2">
+            <i data-lucide="columns-2" class="w-3.5 h-3.5 text-zinc-400"></i>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-200">Layout Colonne</h2>
+          </div>
+          <span class="font-mono text-[10px] text-zinc-500 uppercase">Stage Mirroring</span>
         </div>
 
-        <div class="space-y-3 text-xs">
-          <!-- Scelta modalità colonna -->
-          <div class="grid grid-cols-3 gap-2">
+        <div class="space-y-2.5 text-xs">
+          <div class="grid grid-cols-3 gap-1.5 p-1 bg-zinc-950 rounded-lg border border-zinc-800/90">
             <button id="modeSingleCol"
-              class="mirror-btn p-2 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-300 text-center font-medium"
+              class="mirror-btn py-1.5 px-2 rounded-md text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60 text-center font-medium transition"
               onclick="setColumnMirrorMode('single')">
-              Colonna Singola
+              Singola
             </button>
             <button id="modeMirrorComplete"
-              class="mirror-btn p-2 rounded-lg bg-zinc-950 border border-emerald-500/80 text-emerald-400 text-center font-bold"
+              class="mirror-btn py-1.5 px-2 rounded-md bg-zinc-800 border border-zinc-700 text-zinc-100 text-center font-medium shadow-sm transition"
               onclick="setColumnMirrorMode('mirror-complete')">
-              Mirroring Completo<br><span class="text-[10px] font-normal text-zinc-400">(2 Colonne Identiche)</span>
+              Mirror 50/50
             </button>
             <button id="modeMirrorSeparated"
-              class="mirror-btn p-2 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-300 text-center font-medium"
+              class="mirror-btn py-1.5 px-2 rounded-md text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60 text-center font-medium transition"
               onclick="setColumnMirrorMode('mirror-separated')">
-              Mirroring Separato<br><span class="text-[10px] font-normal text-zinc-400">(Textarea Custom)</span>
+              Separato
             </button>
           </div>
 
-          <p class="text-[11px] text-zinc-400 leading-normal bg-zinc-950/60 p-2.5 rounded-lg border border-zinc-800">
-            <strong class="text-zinc-200">Mirroring Completo:</strong> crea 2 colonne uguali (50/50) che riflettono
-            simultaneamente gli stessi contenuti.<br>
-            <strong class="text-zinc-200">Mirroring Separato:</strong> la Colonna Destra ha un canale textarea e
-            colori/sfondo dedicati e indipendenti.
+          <p class="text-[11px] text-zinc-500 leading-normal font-mono px-1">
+            Mirror 50/50 replica i contenuti su due monitor speculari. Separato abilita canali testo indipendenti per due conduttori.
           </p>
         </div>
       </div>
 
-      <!-- CARD 4: TEMI COLORI PALCO (SFONDO & TESTO) -->
-      <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 shadow-sm">
-        <div class="flex items-center justify-between mb-3 border-b border-zinc-800/80 pb-2">
-          <h2 class="text-xs font-bold tracking-wider uppercase text-zinc-200 flex items-center gap-2">
-            <i data-lucide="palette" class="w-4 h-4 text-amber-400"></i> Temi Colori & Contrasto Monitor
-          </h2>
-          <span class="text-[11px] text-zinc-400">Presa visione rapida</span>
+      <div class="bg-zinc-900/60 border border-zinc-800/90 rounded-lg p-3.5 shadow-sm">
+        <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-zinc-800/70">
+          <div class="flex items-center gap-2">
+            <i data-lucide="palette" class="w-3.5 h-3.5 text-zinc-400"></i>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-200">Temi &amp; Colori Palco</h2>
+          </div>
+          <span class="font-mono text-[10px] text-zinc-500 uppercase">Display Colors</span>
         </div>
 
-        <!-- Selettore Colonna da Colorare (Principale o Colonna Destra Separata) -->
         <div id="themeColumnSelector"
-          class="hidden mb-3 bg-zinc-950 p-2 rounded-lg border border-zinc-800 flex items-center justify-between text-xs">
-          <span class="text-zinc-300 font-medium">Stai modificando il colore di:</span>
-          <div class="flex gap-2">
+          class="hidden mb-2.5 bg-zinc-950 p-1.5 rounded-md border border-zinc-800 flex items-center justify-between text-xs">
+          <span class="text-zinc-400 text-[11px] font-mono">Modifica:</span>
+          <div class="inline-flex gap-1">
             <button id="btnColorTargetLeft" onclick="setColorTarget('left')"
-              class="px-2.5 py-1 rounded bg-emerald-600 text-white font-bold text-xs">Colonna SX (Principale)</button>
+              class="px-2.5 py-0.5 rounded text-xs font-medium bg-zinc-800 text-zinc-100 border border-zinc-700 shadow-sm transition">Colonna SX</button>
             <button id="btnColorTargetRight" onclick="setColorTarget('right')"
-              class="px-2.5 py-1 rounded bg-zinc-800 text-zinc-300 font-medium text-xs">Colonna DX (Separata)</button>
+              class="px-2.5 py-0.5 rounded text-xs font-medium text-zinc-400 hover:text-zinc-200 transition">Colonna DX</button>
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-2 text-xs mb-3">
-          <!-- Verde su Nero -->
+        <div class="grid grid-cols-3 gap-2 text-xs mb-2.5">
           <button onclick="applyPresetTheme('#000000', '#10b981')"
-            class="p-2.5 rounded-lg border border-emerald-600/50 bg-black flex flex-col items-center gap-1 hover:brightness-125 transition">
-            <span class="w-4 h-4 rounded-full bg-emerald-500 border border-zinc-700"></span>
-            <span class="text-emerald-400 font-bold text-[10px]">Verde su Nero</span>
+            class="p-2 rounded-md border border-zinc-800 bg-zinc-950 flex items-center justify-center gap-2 hover:border-zinc-700 transition">
+            <span class="w-3 h-3 rounded-full bg-emerald-500 border border-zinc-700"></span>
+            <span class="text-zinc-300 text-[11px] font-mono">Verde/Nero</span>
           </button>
-          <!-- Bianco su Nero -->
           <button onclick="applyPresetTheme('#000000', '#ffffff')"
-            class="p-2.5 rounded-lg border border-zinc-700 bg-black flex flex-col items-center gap-1 hover:brightness-125 transition">
-            <span class="w-4 h-4 rounded-full bg-white border border-zinc-700"></span>
-            <span class="text-white font-bold text-[10px]">Bianco su Nero</span>
+            class="p-2 rounded-md border border-zinc-800 bg-zinc-950 flex items-center justify-center gap-2 hover:border-zinc-700 transition">
+            <span class="w-3 h-3 rounded-full bg-white border border-zinc-700"></span>
+            <span class="text-zinc-300 text-[11px] font-mono">Bianco/Nero</span>
           </button>
-          <!-- Rosso su Bianco -->
           <button onclick="applyPresetTheme('#ffffff', '#dc2626')"
-            class="p-2.5 rounded-lg border border-zinc-300 bg-white flex flex-col items-center gap-1 hover:brightness-95 transition">
-            <span class="w-4 h-4 rounded-full bg-red-600 border border-zinc-300"></span>
-            <span class="text-red-600 font-bold text-[10px]">Rosso su Bianco</span>
+            class="p-2 rounded-md border border-zinc-800 bg-zinc-950 flex items-center justify-center gap-2 hover:border-zinc-700 transition">
+            <span class="w-3 h-3 rounded-full bg-red-600 border border-zinc-400"></span>
+            <span class="text-zinc-300 text-[11px] font-mono">Rosso/Bianco</span>
           </button>
         </div>
 
-        <!-- Custom Color Pickers -->
-        <div class="flex items-center gap-4 text-xs pt-2 border-t border-zinc-800">
+        <div class="flex items-center gap-4 text-xs pt-2 border-t border-zinc-800/70">
           <div class="flex items-center gap-2 flex-1">
-            <label class="text-[11px] text-zinc-400">Colore Sfondo:</label>
+            <label class="text-[11px] font-mono text-zinc-500">Sfondo:</label>
             <input type="color" id="pickerBgColor" value="#000000"
-              class="w-8 h-8 rounded border border-zinc-700 bg-transparent cursor-pointer p-0">
+              class="w-6 h-6 rounded border border-zinc-700 bg-transparent cursor-pointer p-0">
           </div>
           <div class="flex items-center gap-2 flex-1">
-            <label class="text-[11px] text-zinc-400">Colore Testo:</label>
+            <label class="text-[11px] font-mono text-zinc-500">Testo:</label>
             <input type="color" id="pickerTextColor" value="#10b981"
-              class="w-8 h-8 rounded border border-zinc-700 bg-transparent cursor-pointer p-0">
+              class="w-6 h-6 rounded border border-zinc-700 bg-transparent cursor-pointer p-0">
           </div>
         </div>
       </div>
 
-      <!-- CARD 5: OBS VIRTUAL CAM / WEBCAM SEGNALE -->
-      <div id="camControlCard" class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 shadow-sm">
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="text-xs font-bold tracking-wider uppercase text-zinc-200 flex items-center gap-2">
-            <i data-lucide="camera" class="w-4 h-4 text-rose-400"></i> Sorgente Video (OBS / Fotocamera)
-          </h2>
+      <div id="camControlCard" class="bg-zinc-900/60 border border-zinc-800/90 rounded-lg p-3.5 shadow-sm">
+        <div class="flex items-center justify-between mb-2 pb-2 border-b border-zinc-800/70">
+          <div class="flex items-center gap-2">
+            <i data-lucide="camera" class="w-3.5 h-3.5 text-zinc-400"></i>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-200">Sorgente Video</h2>
+          </div>
           <button id="btnRefreshCams" title="Ricarica dispositivi"
-            class="text-xs text-zinc-400 hover:text-white flex items-center gap-1">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Aggiorna
+            class="text-[11px] font-mono text-zinc-500 hover:text-zinc-300 flex items-center gap-1 transition">
+            <i data-lucide="refresh-cw" class="w-3 h-3"></i> Aggiorna
           </button>
         </div>
         <div class="space-y-2 text-xs">
           <select id="cameraDeviceSelect"
-            class="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-2 text-zinc-200 focus:outline-none">
+            class="w-full bg-zinc-950 border border-zinc-800 rounded-md p-1.5 text-xs text-zinc-200 focus:outline-none focus:border-[#f38020]">
             <option value="">-- Seleziona Telecamera / OBS Virtual Camera --</option>
           </select>
           <div class="flex gap-2">
             <button id="btnStartCam"
-              class="flex-1 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 font-semibold text-white flex items-center justify-center gap-1.5">
-              <i data-lucide="play" class="w-3.5 h-3.5"></i> Avvia Video Feed
+              class="flex-1 py-1.5 px-3 rounded-md bg-[#f38020] hover:bg-[#e07116] font-medium text-white flex items-center justify-center gap-1.5 transition text-xs">
+              <i data-lucide="play" class="w-3.5 h-3.5"></i> Avvia Feed
             </button>
-            <button id="btnStopCam" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300">
+            <button id="btnStopCam" class="px-3 py-1.5 rounded-md bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-zinc-200 text-xs transition">
               Stop
             </button>
           </div>
@@ -351,178 +321,175 @@
 
     </section>
 
-    <!-- AREA EDITING TESTI, GOBBO & ANTEPRIMA (DESTRA) -->
-    <section class="flex-1 flex flex-col gap-4">
+    <section class="flex-1 flex flex-col gap-3.5">
 
-      <!-- CONTROLLO TEXTAREA LIVE (CANALE PRINCIPALE / COLONNA SINISTRA) -->
-      <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 shadow-sm flex flex-col gap-3">
-        <div class="flex items-center justify-between flex-wrap gap-2 border-b border-zinc-800/80 pb-3">
+      <div class="bg-zinc-900/60 border border-zinc-800/90 rounded-lg p-3.5 shadow-sm flex flex-col gap-3">
+        <div class="flex items-center justify-between flex-wrap gap-2 border-b border-zinc-800/70 pb-2.5">
           <div class="flex items-center gap-2">
-            <span
-              class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 text-xs font-mono font-bold border border-amber-500/30">TEXTAREA
-              PRINCIPALE (COLONNA 1 / SX)</span>
-            <span class="text-xs text-zinc-400">Inviato in tempo reale al monitor spia</span>
+            <span class="px-2 py-0.5 rounded bg-zinc-800 border border-zinc-700 text-zinc-200 text-[11px] font-mono font-medium">
+              TEXTAREA (SX)
+            </span>
+            <span class="text-xs text-zinc-500 font-mono">Inviato in tempo reale al monitor spia</span>
           </div>
 
-          <!-- Font Size Slider (Molto Grande: fino a 180px) -->
-          <div class="flex items-center gap-2 bg-zinc-950 px-3 py-1 rounded-lg border border-zinc-800 text-xs">
-            <span class="text-zinc-400 font-medium">Dimensione Font:</span>
+          <div class="flex items-center gap-2 bg-zinc-950 px-2.5 py-1 rounded-md border border-zinc-800 text-xs font-mono">
+            <span class="text-zinc-500">Font:</span>
             <input type="range" id="textSizeSlider" min="20" max="180" step="4" value="72"
-              class="w-32 accent-emerald-500 cursor-pointer">
-            <span id="textSizeDisplay" class="font-mono text-emerald-400 w-14 text-right font-bold">72px</span>
+              class="w-28 accent-[#f38020] cursor-pointer">
+            <span id="textSizeDisplay" class="text-[#f38020] w-12 text-right font-semibold">72px</span>
           </div>
         </div>
 
         <div class="flex flex-col gap-2">
           <textarea id="liveTextarea" rows="3" placeholder="Scrivi qui il messaggio per lo speaker / conduttore..."
-            class="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-3 text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500 text-base leading-snug font-sans resize-y"></textarea>
+            class="w-full bg-zinc-950 border border-zinc-800 rounded-md p-3 text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-[#f38020] text-sm leading-relaxed font-sans resize-y"></textarea>
 
-          <!-- Quick Preset Buttons per la Regia -->
           <div class="flex flex-wrap gap-1.5 items-center">
-            <span class="text-[11px] text-zinc-400 mr-1 font-medium">Preset Rapidi:</span>
+            <span class="text-[11px] font-mono text-zinc-500 mr-1">Preset:</span>
             <button onclick="insertQuickPreset('🔴 SEI IN ONDA')"
-              class="px-2 py-1 rounded bg-red-950/80 border border-red-700/60 text-red-300 hover:bg-red-900 text-xs font-bold">🔴
-              IN ONDA</button>
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-red-950/40 border border-red-800/60 text-red-300 hover:bg-red-900/60 text-xs font-mono font-medium transition">
+              <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
+              ON AIR
+            </button>
             <button onclick="insertQuickPreset('⏳ 1 MINUTO')"
-              class="px-2 py-1 rounded bg-amber-950/80 border border-amber-700/60 text-amber-300 hover:bg-amber-900 text-xs font-bold">⏳
-              1 MINUTO</button>
+              class="px-2.5 py-1 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs font-mono transition">
+              1 MIN
+            </button>
             <button onclick="insertQuickPreset('⏱ 30 SECONDI')"
-              class="px-2 py-1 rounded bg-amber-950/80 border border-amber-700/60 text-amber-300 hover:bg-amber-900 text-xs font-bold">⏱
-              30 SEC</button>
+              class="px-2.5 py-1 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs font-mono transition">
+              30 SEC
+            </button>
             <button onclick="insertQuickPreset('🎬 GUARDA CAMERA 1')"
-              class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs">CAM 1</button>
+              class="px-2.5 py-1 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs font-mono transition">
+              CAM 1
+            </button>
             <button onclick="insertQuickPreset('🎬 GUARDA CAMERA 2')"
-              class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs">CAM 2</button>
+              class="px-2.5 py-1 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs font-mono transition">
+              CAM 2
+            </button>
             <button onclick="insertQuickPreset('🤫 PAUSA COMMERCIALE')"
-              class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs">PAUSA</button>
+              class="px-2.5 py-1 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs font-mono transition">
+              STANDBY
+            </button>
             <button onclick="clearLiveText('left')"
-              class="ml-auto px-2.5 py-1 rounded bg-zinc-800 hover:bg-rose-900/50 text-rose-300 hover:border-rose-700 border border-zinc-700 text-xs">Pulisci
-              SX</button>
+              class="ml-auto px-2.5 py-1 rounded bg-zinc-950 hover:bg-red-950/30 hover:border-red-900/50 text-zinc-400 hover:text-red-300 border border-zinc-800 text-xs font-mono transition">
+              Clear
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- TEXTAREA SEPARATA (Attiva quando la modalità è "Mirroring Separato") -->
       <div id="wrapperSeparatedTextarea"
-        class="hidden bg-zinc-900 border border-zinc-800 rounded-xl p-4 shadow-sm flex flex-col gap-3">
-        <div class="flex items-center justify-between flex-wrap gap-2 border-b border-zinc-800/80 pb-3">
+        class="hidden bg-zinc-900/60 border border-zinc-800/90 rounded-lg p-3.5 shadow-sm flex flex-col gap-3">
+        <div class="flex items-center justify-between flex-wrap gap-2 border-b border-zinc-800/70 pb-2.5">
           <div class="flex items-center gap-2">
-            <span
-              class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 text-xs font-mono font-bold border border-sky-500/30">TEXTAREA
-              SEPARATA (COLONNA 2 / DX)</span>
-            <span class="text-xs text-zinc-400">Contenuto e colori indipendenti per la colonna destra</span>
+            <span class="px-2 py-0.5 rounded bg-zinc-800 border border-zinc-700 text-zinc-200 text-[11px] font-mono font-medium">
+              TEXTAREA SEPARATA (DX)
+            </span>
+            <span class="text-xs text-zinc-500 font-mono">Canale testo dedicato alla colonna destra</span>
           </div>
 
-          <!-- Font Size Slider Colonna Destra -->
-          <div class="flex items-center gap-2 bg-zinc-950 px-3 py-1 rounded-lg border border-zinc-800 text-xs">
-            <span class="text-zinc-400 font-medium">Font DX:</span>
+          <div class="flex items-center gap-2 bg-zinc-950 px-2.5 py-1 rounded-md border border-zinc-800 text-xs font-mono">
+            <span class="text-zinc-500">Font:</span>
             <input type="range" id="textSizeSliderRight" min="20" max="180" step="4" value="72"
-              class="w-32 accent-sky-500 cursor-pointer">
-            <span id="textSizeDisplayRight" class="font-mono text-sky-400 w-14 text-right font-bold">72px</span>
+              class="w-28 accent-[#f38020] cursor-pointer">
+            <span id="textSizeDisplayRight" class="text-[#f38020] w-12 text-right font-semibold">72px</span>
           </div>
         </div>
 
         <div class="flex flex-col gap-2">
           <textarea id="liveTextareaRight" rows="3"
             placeholder="Scrivi qui il messaggio separato per la colonna destra..."
-            class="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-3 text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-sky-500 text-base leading-snug font-sans resize-y"></textarea>
+            class="w-full bg-zinc-950 border border-zinc-800 rounded-md p-3 text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-[#f38020] text-sm leading-relaxed font-sans resize-y"></textarea>
 
           <div class="flex justify-end">
             <button onclick="clearLiveText('right')"
-              class="px-2.5 py-1 rounded bg-zinc-800 hover:bg-rose-900/50 text-rose-300 hover:border-rose-700 border border-zinc-700 text-xs">Pulisci
-              DX</button>
+              class="px-2.5 py-1 rounded bg-zinc-950 hover:bg-red-950/30 hover:border-red-900/50 text-zinc-400 hover:text-red-300 border border-zinc-800 text-xs font-mono transition">
+              Clear
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- GOBBO (TELEPROMPTER) E NOTE REGIA -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- Teleprompter -->
-        <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 shadow-sm flex flex-col gap-2">
-          <div class="flex items-center justify-between pb-2 border-b border-zinc-800/80">
-            <h3 class="text-xs font-bold text-zinc-200 uppercase tracking-wide flex items-center gap-1.5">
-              <i data-lucide="scroll-text" class="w-4 h-4 text-purple-400"></i> Gobbo (Teleprompter)
-            </h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <div class="bg-zinc-900/60 border border-zinc-800/90 rounded-lg p-3.5 shadow-sm flex flex-col gap-2">
+          <div class="flex items-center justify-between pb-2 border-b border-zinc-800/70">
+            <div class="flex items-center gap-2">
+              <i data-lucide="scroll-text" class="w-3.5 h-3.5 text-zinc-400"></i>
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-200">Gobbo (Teleprompter)</h3>
+            </div>
             <div class="flex items-center gap-1">
               <button id="btnPrompterPlay"
-                class="p-1 px-2.5 rounded bg-purple-600 hover:bg-purple-500 text-white font-medium text-xs flex items-center gap-1">
+                class="p-1 px-2.5 rounded-md bg-[#f38020] hover:bg-[#e07116] text-white font-medium text-xs flex items-center gap-1 transition">
                 <i data-lucide="play" class="w-3 h-3"></i> <span id="prompterPlayTxt">Avvia</span>
               </button>
               <button id="btnPrompterReset" title="Riavvolgi all'inizio"
-                class="p-1 px-2 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs">
+                class="p-1 px-2 rounded-md bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-zinc-200 text-xs transition">
                 <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
               </button>
             </div>
           </div>
 
           <div class="flex items-center gap-2 text-xs py-1">
-            <span class="text-zinc-400">Velocità Scroll:</span>
+            <span class="text-zinc-500 font-mono text-[11px]">Velocità:</span>
             <input type="range" id="prompterSpeed" min="0.25" max="15" step="0.25" value="3"
-              class="w-full accent-purple-500 cursor-pointer">
-            <span id="speedDisplay" class="font-mono text-purple-400 w-12 text-right font-bold">3x</span>
+              class="w-full accent-[#f38020] cursor-pointer">
+            <span id="speedDisplay" class="font-mono text-[#f38020] w-12 text-right font-semibold">3x</span>
           </div>
 
-          <!-- Preset rapidi velocità teleprompter -->
-          <div class="flex items-center gap-1 pb-1 flex-wrap text-[11px]">
-            <span class="text-zinc-500 text-[10px] mr-0.5 font-medium">Preset:</span>
+          <div class="flex items-center gap-1 pb-1 flex-wrap text-[11px] font-mono">
+            <span class="text-zinc-500 text-[10px] mr-0.5">Preset:</span>
             <button type="button" onclick="setPrompterSpeedPreset(0.5)"
-              class="px-1.5 py-0.5 rounded bg-purple-950/60 border border-purple-800/50 hover:bg-purple-900 text-purple-300 font-mono text-[10px] font-bold">0.5x</button>
+              class="px-1.5 py-0.5 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-zinc-200 text-[10px] transition">0.5x</button>
             <button type="button" onclick="setPrompterSpeedPreset(0.75)"
-              class="px-1.5 py-0.5 rounded bg-purple-950/60 border border-purple-800/50 hover:bg-purple-900 text-purple-300 font-mono text-[10px] font-bold">0.75x</button>
+              class="px-1.5 py-0.5 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-zinc-200 text-[10px] transition">0.75x</button>
             <button type="button" onclick="setPrompterSpeedPreset(1)"
-              class="px-1.5 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-mono text-[10px]">1x</button>
+              class="px-1.5 py-0.5 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-zinc-200 text-[10px] transition">1x</button>
             <button type="button" onclick="setPrompterSpeedPreset(2)"
-              class="px-1.5 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-mono text-[10px]">2x</button>
+              class="px-1.5 py-0.5 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-zinc-200 text-[10px] transition">2x</button>
             <button type="button" onclick="setPrompterSpeedPreset(3)"
-              class="px-1.5 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-mono text-[10px]">3x</button>
+              class="px-1.5 py-0.5 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-zinc-200 text-[10px] transition">3x</button>
             <button type="button" onclick="setPrompterSpeedPreset(5)"
-              class="px-1.5 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-mono text-[10px]">5x</button>
+              class="px-1.5 py-0.5 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-zinc-200 text-[10px] transition">5x</button>
           </div>
 
           <textarea id="prompterTextarea" rows="4" placeholder="Inserisci il copione da far scorrere automaticamente..."
-            class="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-2.5 text-xs text-zinc-200 focus:outline-none focus:border-purple-500 resize-y"></textarea>
+            class="w-full bg-zinc-950 border border-zinc-800 rounded-md p-2.5 text-xs text-zinc-200 focus:outline-none focus:border-[#f38020] resize-y leading-relaxed font-sans"></textarea>
         </div>
 
-        <!-- Note / Scaletta -->
-        <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 shadow-sm flex flex-col gap-2">
-          <div class="flex items-center justify-between pb-2 border-b border-zinc-800/80">
-            <h3 class="text-xs font-bold text-zinc-200 uppercase tracking-wide flex items-center gap-1.5">
-              <i data-lucide="clipboard-list" class="w-4 h-4 text-emerald-400"></i> Note Regia / Scaletta
-            </h3>
-            <span class="text-[10px] text-zinc-400 font-mono">LIVE FEED</span>
+        <div class="bg-zinc-900/60 border border-zinc-800/90 rounded-lg p-3.5 shadow-sm flex flex-col gap-2">
+          <div class="flex items-center justify-between pb-2 border-b border-zinc-800/70">
+            <div class="flex items-center gap-2">
+              <i data-lucide="clipboard-list" class="w-3.5 h-3.5 text-zinc-400"></i>
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-200">Note Regia / Scaletta</h3>
+            </div>
+            <span class="text-[10px] text-zinc-500 font-mono">LIVE FEED</span>
           </div>
           <textarea id="notesTextarea" rows="6" placeholder="Scaletta e promemoria di produzione..."
-            class="w-full h-full bg-zinc-950 border border-zinc-800 rounded-lg p-2.5 text-xs text-zinc-200 focus:outline-none focus:border-emerald-500 resize-y"></textarea>
+            class="w-full h-full bg-zinc-950 border border-zinc-800 rounded-md p-2.5 text-xs text-zinc-200 focus:outline-none focus:border-[#f38020] resize-y leading-relaxed font-sans"></textarea>
         </div>
       </div>
 
-      <!-- ANTEPRIMA FEDELE IN REGIA -->
       <div id="regiaPreviewWrapper"
-        class="bg-zinc-900 border border-zinc-800 rounded-xl p-4 shadow-sm flex flex-col gap-2">
-        <div class="flex items-center justify-between">
+        class="bg-zinc-900/60 border border-zinc-800/90 rounded-lg p-3.5 shadow-sm flex flex-col gap-2">
+        <div class="flex items-center justify-between pb-2 border-b border-zinc-800/70">
           <div class="flex items-center gap-2">
-            <i data-lucide="monitor" class="w-4 h-4 text-zinc-400"></i>
-            <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-300">Anteprima Monitor Spia in Tempo Reale
-            </h3>
+            <i data-lucide="monitor" class="w-3.5 h-3.5 text-zinc-400"></i>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-200">Anteprima Monitor Spia</h3>
           </div>
-          <span class="text-[11px] text-zinc-400 font-mono">Fedele allo Schermo 2</span>
+          <span class="text-[10px] text-zinc-500 font-mono">Stage Mirror</span>
         </div>
 
         <div
-          class="w-full aspect-video rounded-lg overflow-hidden border-2 border-zinc-800 bg-black relative flex items-center justify-center shadow-inner">
-          <div id="previewContainer" class="w-full h-full">
-            <!-- Render anteprima speculare allo Stage Display -->
-          </div>
+          class="w-full aspect-video rounded-md overflow-hidden border border-zinc-800 bg-black relative flex items-center justify-center shadow-inner">
+          <div id="previewContainer" class="w-full h-full"></div>
         </div>
       </div>
 
     </section>
   </main>
 
-  <!-- ======================================================== -->
-  <!-- LOGICA JAVASCRIPT: SYNC BROADCAST, COLONNE & MODULI     -->
-  <!-- ======================================================== -->
-  <script>
+<script>
     function initIcons() {
       if (window.lucide) {
         lucide.createIcons();
@@ -1260,8 +1227,7 @@
       if (btnPrompterPlay) {
         // Allinea lo stato iniziale del pulsante Gobbo
         prompterPlayTxt.textContent = appState.prompter.isPlaying ? 'Pausa' : 'Avvia';
-        btnPrompterPlay.classList.toggle('bg-purple-600', !appState.prompter.isPlaying);
-        btnPrompterPlay.classList.toggle('bg-amber-600', appState.prompter.isPlaying);
+        btnPrompterPlay.className = appState.prompter.isPlaying ? 'px-2.5 py-1 rounded-md bg-[#f38020] hover:bg-[#e07116] text-white font-medium text-xs flex items-center gap-1.5 transition' : 'px-2.5 py-1 rounded-md bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 font-medium text-xs flex items-center gap-1.5 transition';
 
         btnPrompterPlay.addEventListener('click', () => {
           appState.prompter.isPlaying = !appState.prompter.isPlaying;
@@ -1486,8 +1452,7 @@
       const prompterPlayTxt = document.getElementById('prompterPlayTxt');
       if (btnPrompterPlay && prompterPlayTxt) {
         prompterPlayTxt.textContent = appState.prompter.isPlaying ? 'Pausa' : 'Avvia';
-        btnPrompterPlay.classList.toggle('bg-purple-600', !appState.prompter.isPlaying);
-        btnPrompterPlay.classList.toggle('bg-amber-600', appState.prompter.isPlaying);
+        btnPrompterPlay.className = appState.prompter.isPlaying ? 'px-2.5 py-1 rounded-md bg-[#f38020] hover:bg-[#e07116] text-white font-medium text-xs flex items-center gap-1.5 transition' : 'px-2.5 py-1 rounded-md bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 font-medium text-xs flex items-center gap-1.5 transition';
       }
 
       const notesTextarea = document.getElementById('notesTextarea');
@@ -1576,17 +1541,11 @@
       const btnSep = document.getElementById('modeMirrorSeparated');
 
       if (btnSingle && btnComplete && btnSep) {
-        btnSingle.className = isSingle
-          ? 'mirror-btn p-2 rounded-lg bg-zinc-950 border border-emerald-500/80 text-emerald-400 text-center font-bold'
-          : 'mirror-btn p-2 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-400 text-center font-medium';
-
-        btnComplete.className = isMirrorComplete
-          ? 'mirror-btn p-2 rounded-lg bg-zinc-950 border border-emerald-500/80 text-emerald-400 text-center font-bold'
-          : 'mirror-btn p-2 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-400 text-center font-medium';
-
-        btnSep.className = isSeparated
-          ? 'mirror-btn p-2 rounded-lg bg-zinc-950 border border-emerald-500/80 text-emerald-400 text-center font-bold'
-          : 'mirror-btn p-2 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-400 text-center font-medium';
+        const activeClass = 'mirror-btn py-1.5 px-2 rounded-md bg-zinc-800 border border-zinc-700 text-zinc-100 text-center font-medium shadow-sm transition';
+        const inactiveClass = 'mirror-btn py-1.5 px-2 rounded-md text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60 text-center font-medium transition';
+        btnSingle.className = isSingle ? activeClass : inactiveClass;
+        btnComplete.className = isMirrorComplete ? activeClass : inactiveClass;
+        btnSep.className = isSeparated ? activeClass : inactiveClass;
       }
 
       // Mostra o nascondi la seconda textarea e il target colore
@@ -1602,11 +1561,11 @@
       const btnRight = document.getElementById('btnColorTargetRight');
 
       if (target === 'left') {
-        btnLeft.className = 'px-2.5 py-1 rounded bg-emerald-600 text-white font-bold text-xs';
-        btnRight.className = 'px-2.5 py-1 rounded bg-zinc-800 text-zinc-400 font-medium text-xs';
+        btnLeft.className = 'px-2.5 py-0.5 rounded text-xs font-medium bg-zinc-800 text-zinc-100 border border-zinc-700 shadow-sm transition';
+        btnRight.className = 'px-2.5 py-0.5 rounded text-xs font-medium text-zinc-400 hover:text-zinc-200 transition';
       } else {
-        btnLeft.className = 'px-2.5 py-1 rounded bg-zinc-800 text-zinc-400 font-medium text-xs';
-        btnRight.className = 'px-2.5 py-1 rounded bg-sky-600 text-white font-bold text-xs';
+        btnLeft.className = 'px-2.5 py-0.5 rounded text-xs font-medium text-zinc-400 hover:text-zinc-200 transition';
+        btnRight.className = 'px-2.5 py-0.5 rounded text-xs font-medium bg-zinc-800 text-zinc-100 border border-zinc-700 shadow-sm transition';
       }
 
       syncColorPickerValues();
