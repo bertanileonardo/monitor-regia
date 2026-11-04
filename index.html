@@ -53,7 +53,9 @@
           <i data-lucide="radio" class="w-3.5 h-3.5"></i> CANALE LIVE SYNC ATTIVO
         </span>
         <span class="text-zinc-500 font-mono text-[11px] border-l border-zinc-800/80 pl-3 hidden lg:inline">
-          Scorciatoie: <kbd class="px-1 py-0.5 rounded bg-zinc-800 text-zinc-300">Spazio</kbd> Gobbo &bull; <kbd class="px-1 py-0.5 rounded bg-zinc-800 text-zinc-300">F</kbd> Fullscreen &bull; <kbd class="px-1 py-0.5 rounded bg-zinc-800 text-zinc-300">R</kbd> Riavvolgi
+          Scorciatoie: <kbd class="px-1 py-0.5 rounded bg-zinc-800 text-zinc-300">Spazio</kbd> Gobbo &bull; <kbd
+            class="px-1 py-0.5 rounded bg-zinc-800 text-zinc-300">F</kbd> Fullscreen &bull; <kbd
+            class="px-1 py-0.5 rounded bg-zinc-800 text-zinc-300">R</kbd> Riavvolgi
         </span>
       </div>
     </div>
@@ -63,7 +65,7 @@
       <button id="btnOpenStageWindow"
         class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-semibold text-xs shadow-md transition">
         <i data-lucide="external-link" class="w-4 h-4"></i>
-        <span>Apri Monitor Spia (Schermo 2)</span>
+        <span>Apri Monitor Spia</span>
       </button>
 
       <button id="btnToggleRegiaPreview"
@@ -463,12 +465,18 @@
           <!-- Preset rapidi velocità teleprompter -->
           <div class="flex items-center gap-1 pb-1 flex-wrap text-[11px]">
             <span class="text-zinc-500 text-[10px] mr-0.5 font-medium">Preset:</span>
-            <button type="button" onclick="setPrompterSpeedPreset(0.5)" class="px-1.5 py-0.5 rounded bg-purple-950/60 border border-purple-800/50 hover:bg-purple-900 text-purple-300 font-mono text-[10px] font-bold">0.5x</button>
-            <button type="button" onclick="setPrompterSpeedPreset(0.75)" class="px-1.5 py-0.5 rounded bg-purple-950/60 border border-purple-800/50 hover:bg-purple-900 text-purple-300 font-mono text-[10px] font-bold">0.75x</button>
-            <button type="button" onclick="setPrompterSpeedPreset(1)" class="px-1.5 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-mono text-[10px]">1x</button>
-            <button type="button" onclick="setPrompterSpeedPreset(2)" class="px-1.5 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-mono text-[10px]">2x</button>
-            <button type="button" onclick="setPrompterSpeedPreset(3)" class="px-1.5 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-mono text-[10px]">3x</button>
-            <button type="button" onclick="setPrompterSpeedPreset(5)" class="px-1.5 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-mono text-[10px]">5x</button>
+            <button type="button" onclick="setPrompterSpeedPreset(0.5)"
+              class="px-1.5 py-0.5 rounded bg-purple-950/60 border border-purple-800/50 hover:bg-purple-900 text-purple-300 font-mono text-[10px] font-bold">0.5x</button>
+            <button type="button" onclick="setPrompterSpeedPreset(0.75)"
+              class="px-1.5 py-0.5 rounded bg-purple-950/60 border border-purple-800/50 hover:bg-purple-900 text-purple-300 font-mono text-[10px] font-bold">0.75x</button>
+            <button type="button" onclick="setPrompterSpeedPreset(1)"
+              class="px-1.5 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-mono text-[10px]">1x</button>
+            <button type="button" onclick="setPrompterSpeedPreset(2)"
+              class="px-1.5 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-mono text-[10px]">2x</button>
+            <button type="button" onclick="setPrompterSpeedPreset(3)"
+              class="px-1.5 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-mono text-[10px]">3x</button>
+            <button type="button" onclick="setPrompterSpeedPreset(5)"
+              class="px-1.5 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-mono text-[10px]">5x</button>
           </div>
 
           <textarea id="prompterTextarea" rows="4" placeholder="Inserisci il copione da far scorrere automaticamente..."
@@ -1082,7 +1090,7 @@
           }
         }
         if (keepAliveAudioCtx && keepAliveAudioCtx.state === 'suspended') {
-          keepAliveAudioCtx.resume().catch(() => {});
+          keepAliveAudioCtx.resume().catch(() => { });
         }
       } catch (e) { }
     }
