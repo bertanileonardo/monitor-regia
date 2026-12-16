@@ -668,7 +668,9 @@
     let localVideoStream = null;
     let remoteVideoStream = null;
     const rtcPeerConnections = new Map(); // Control Room: stageClientId -> RTCPeerConnection
+    const rtcDataChannels = new Map();    // Control Room: stageClientId -> RTCDataChannel ('regia-sync')
     let stagePeerConnection = null;       // Stage Monitor: RTCPeerConnection verso Control Room
+    let stageDataChannel = null;          // Stage Monitor: RTCDataChannel verso Control Room
 
     // Carica stato da storage
     function loadSavedState() {
@@ -683,7 +685,7 @@
       }
     }
 
-    // Trasmissione e persistenza
+    // Trasmissione e persistenza (P2P via RTCDataChannel se aperto, fallback su WebSocket)
     function persistAndBroadcast(syncPrompterPos = false) {
       try {
         localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(appState));
@@ -692,12 +694,37 @@
           state: appState,
           syncPrompterPos: syncPrompterPos
         });
-        sendWsMessage({
+
+        const payload = {
           type: 'SYNC_STATE',
           state: appState,
           syncPrompterPos: syncPrompterPos,
           senderId: localClientId
-        });
+        };
+
+        if (!isStageWindow) {
+          const approvedStages = lanConnectedStages.filter(s => s.approved);
+          if (approvedStages.length === 0) return;
+
+          const serialized = JSON.stringify(payload);
+          let needsWsFallback = false;
+          approvedStages.forEach(s => {
+            const dc = rtcDataChannels.get(s.clientId);
+            if (dc && dc.readyState === 'open') {
+              try {
+                dc.send(serialized);
+              } catch (e) {
+                needsWsFallback = true;
+              }
+            } else {
+              needsWsFallback = true;
+            }
+          });
+
+          if (needsWsFallback) {
+            sendWsMessage(payload);
+          }
+        }
       } catch (e) {
         console.warn('Errore broadcast:', e);
       }
@@ -1024,10 +1051,10 @@
         localVideoStream = await navigator.mediaDevices.getUserMedia(constraints);
         attachVideoStream(document);
 
-        // Invia/aggiorna stream WebRTC verso eventuali Monitor Spia connessi in LAN
+        // Invia/aggiorna stream WebRTC verso eventuali Monitor Spia approvati in LAN
         if (!isStageWindow && lanConnectedStages.length > 0) {
           lanConnectedStages.forEach(s => {
-            if (s.clientId) startWebRtcBroadcastTo(s.clientId);
+            if (s.clientId && s.approved) startWebRtcBroadcastTo(s.clientId);
           });
         }
       } catch (err) {
@@ -1041,10 +1068,9 @@
         localVideoStream = null;
       }
       if (!isStageWindow) {
-        closeAllControlPeerConnections();
         sendWsMessage({ type: 'WEBRTC_STREAM_STOPPED' });
       }
-      closeStagePeerConnection();
+      remoteVideoStream = null;
       document.querySelectorAll('.stage-video-element').forEach(v => {
         v.srcObject = null;
       });
@@ -1078,6 +1104,11 @@
     // WEBRTC STREAMING VIDEO SU LAN (CONTROL -> STAGE)
     // ----------------------------------------------------
     function closeControlPeerConnection(targetId) {
+      const dc = rtcDataChannels.get(targetId);
+      if (dc) {
+        try { dc.close(); } catch (e) { }
+        rtcDataChannels.delete(targetId);
+      }
       const pc = rtcPeerConnections.get(targetId);
       if (pc) {
         try { pc.close(); } catch (e) { }
@@ -1086,6 +1117,10 @@
     }
 
     function closeAllControlPeerConnections() {
+      rtcDataChannels.forEach((dc) => {
+        try { dc.close(); } catch (e) { }
+      });
+      rtcDataChannels.clear();
       rtcPeerConnections.forEach((pc) => {
         try { pc.close(); } catch (e) { }
       });
@@ -1093,6 +1128,10 @@
     }
 
     function closeStagePeerConnection() {
+      if (stageDataChannel) {
+        try { stageDataChannel.close(); } catch (e) { }
+        stageDataChannel = null;
+      }
       if (stagePeerConnection) {
         try { stagePeerConnection.close(); } catch (e) { }
         stagePeerConnection = null;
@@ -1108,16 +1147,37 @@
     };
 
     async function startWebRtcBroadcastTo(targetId) {
-      if (isStageWindow || !localVideoStream || !window.RTCPeerConnection) return;
+      if (isStageWindow || !window.RTCPeerConnection) return;
       closeControlPeerConnection(targetId);
 
       try {
         const pc = new RTCPeerConnection(RTC_CONFIG);
         rtcPeerConnections.set(targetId, pc);
 
-        localVideoStream.getTracks().forEach(track => {
-          pc.addTrack(track, localVideoStream);
-        });
+        // DataChannel P2P per sincronizzare stato/testi direttamente sulla LAN/VPN (0 traffico Cloudflare)
+        const dc = pc.createDataChannel('regia-sync', { ordered: true });
+        dc.onopen = () => {
+          rtcDataChannels.set(targetId, dc);
+          try {
+            dc.send(JSON.stringify({
+              type: 'SYNC_STATE',
+              state: appState,
+              syncPrompterPos: true,
+              senderId: localClientId
+            }));
+          } catch (e) { }
+        };
+        dc.onclose = () => {
+          if (rtcDataChannels.get(targetId) === dc) {
+            rtcDataChannels.delete(targetId);
+          }
+        };
+
+        if (localVideoStream) {
+          localVideoStream.getTracks().forEach(track => {
+            pc.addTrack(track, localVideoStream);
+          });
+        }
 
         pc.onicecandidate = (event) => {
           if (event.candidate) {
@@ -1155,6 +1215,23 @@
       try {
         const pc = new RTCPeerConnection(RTC_CONFIG);
         stagePeerConnection = pc;
+
+        pc.ondatachannel = (event) => {
+          if (event.channel && event.channel.label === 'regia-sync') {
+            stageDataChannel = event.channel;
+            stageDataChannel.onmessage = (msgEvt) => {
+              try {
+                const payload = JSON.parse(msgEvt.data);
+                if (payload && payload.type === 'SYNC_STATE' && payload.senderId !== localClientId) {
+                  applyIncomingState(payload.state, !!payload.syncPrompterPos);
+                }
+              } catch (e) { }
+            };
+            stageDataChannel.onclose = () => {
+              if (stageDataChannel === event.channel) stageDataChannel = null;
+            };
+          }
+        };
 
         pc.ontrack = (event) => {
           if (event.streams && event.streams[0]) {
@@ -2067,9 +2144,7 @@
                   syncPrompterPos: true,
                   senderId: localClientId
                 });
-                if (appState.modules.webcam && localVideoStream) {
-                  startWebRtcBroadcastTo(msg.clientId);
-                }
+                startWebRtcBroadcastTo(msg.clientId);
               }
               break;
 
@@ -2117,7 +2192,7 @@
 
             case 'WEBRTC_STREAM_STOPPED':
               if (isStageWindow) {
-                closeStagePeerConnection();
+                remoteVideoStream = null;
                 document.querySelectorAll('.stage-video-element').forEach(v => {
                   v.srcObject = null;
                 });
