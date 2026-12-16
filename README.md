@@ -138,9 +138,10 @@ L'app può girare in modalità completamente serverless su **Cloudflare Workers*
 npx wrangler deploy
 ```
 
-#### Utilizzo in Rete / LAN su Cloudflare
+#### Utilizzo in Rete / LAN / VPN su Cloudflare
 - **Console di Regia (PC)**: apri `https://<tuo-dominio>/` (es. `https://regia.xyz.com/`). La configurazione resta salvata in `localStorage` e il `controlToken` in `sessionStorage` permette di ricaricare o riconnettersi senza perdere il ruolo di regia.
-- **Monitor Spia (altro dispositivo nella stessa LAN)**: apri `https://<tuo-dominio>/?stage=true` (oppure `https://<tuo-dominio>/`, che rileva la regia attiva e mostra il pulsante **Apri Monitor Spia**).
+- **Monitor Spia (altro dispositivo nella stessa LAN o VPN full-tunnel)**: apri `https://<tuo-dominio>/?stage=true` (oppure `https://<tuo-dominio>/`, che rileva la regia attiva e mostra il pulsante **Apri Monitor Spia**).
+- **VPN split-tunnel (es. Tailscale, ZeroTier, VPN aziendali) o rete esterna**: clicca **Link VPN / Remoto** nel pannello *Monitor Spia in Rete (LAN)* per generare un link con stanza dedicata (`?stage=true&room=<CODICE>`); lo streaming video WebRTC utilizza anche STUN (`stun.cloudflare.com`) per attraversare NAT/VPN.
 - **Privacy & Sicurezza**: i nuovi dispositivi restano *in attesa di autorizzazione* finché non clicchi **Approva** dalla Console di Regia (oppure attivi **Auto-approva nuovi schermi nella LAN** in reti private). Un secondo dispositivo non può prendere il controllo mentre la tua regia è attiva.
 
 ### Studio Multi-Monitor Deployment

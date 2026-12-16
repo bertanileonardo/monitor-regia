@@ -591,8 +591,8 @@
     const isLoopbackHost = ['localhost', '127.0.0.1', '::1', '[::1]', ''].includes(window.location.hostname);
     const isStageWindow = urlParams.get('stage') === 'true';
 
-    // Stanza opzionale (?room=...) - se assente, Cloudflare associa automaticamente i dispositivi nella stessa LAN
-    const currentRoomId = urlParams.get('room') || '';
+    // Stanza opzionale (?room=...) - se assente, Cloudflare associa automaticamente i dispositivi nella stessa LAN/VPN full-tunnel
+    let currentRoomId = urlParams.get('room') || '';
 
     // Identificativo univoco del client per sincronizzazione LAN / Cloudflare
     const localClientId = (window.crypto && crypto.randomUUID)
@@ -1100,12 +1100,19 @@
       remoteVideoStream = null;
     }
 
+    const RTC_CONFIG = {
+      iceServers: [
+        { urls: 'stun:stun.cloudflare.com:3478' },
+        { urls: 'stun:stun.l.google.com:19302' }
+      ]
+    };
+
     async function startWebRtcBroadcastTo(targetId) {
       if (isStageWindow || !localVideoStream || !window.RTCPeerConnection) return;
       closeControlPeerConnection(targetId);
 
       try {
-        const pc = new RTCPeerConnection({ iceServers: [] });
+        const pc = new RTCPeerConnection(RTC_CONFIG);
         rtcPeerConnections.set(targetId, pc);
 
         localVideoStream.getTracks().forEach(track => {
@@ -1146,7 +1153,7 @@
       closeStagePeerConnection();
 
       try {
-        const pc = new RTCPeerConnection({ iceServers: [] });
+        const pc = new RTCPeerConnection(RTC_CONFIG);
         stagePeerConnection = pc;
 
         pc.ontrack = (event) => {
@@ -2281,10 +2288,20 @@
 
         const urls = Array.isArray(info.stageUrls) ? info.stageUrls : [];
         if (urls.length > 0) {
+          const vpnToggleBtn = currentRoomId
+            ? `<button type="button" onclick="setVpnRoomMode(false)"
+                class="px-2 py-0.5 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-[10px] font-mono text-zinc-400 hover:text-zinc-200 shrink-0 transition">
+                Torna a Auto-LAN
+              </button>`
+            : `<button type="button" onclick="setVpnRoomMode(true)"
+                class="px-2 py-0.5 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-[10px] font-mono text-zinc-400 hover:text-zinc-200 shrink-0 transition">
+                Link VPN / Remoto
+              </button>`;
+
           container.innerHTML = urls.map((url, idx) => `
             <div class="flex items-center justify-between gap-2 bg-zinc-950 border border-zinc-800 rounded-md px-2.5 py-1.5">
               <div class="flex items-center gap-2 min-w-0">
-                <span class="text-[10px] font-mono uppercase text-zinc-500 shrink-0">${info.mode === 'cloudflare' ? 'STAGE' : (urls.length > 1 ? 'URL ' + (idx + 1) : 'LAN')}</span>
+                <span class="text-[10px] font-mono uppercase text-zinc-500 shrink-0">${currentRoomId ? 'VPN' : (info.mode === 'cloudflare' ? 'STAGE' : (urls.length > 1 ? 'URL ' + (idx + 1) : 'LAN'))}</span>
                 <code class="text-xs font-mono text-emerald-400 truncate select-all">${escapeHTML(url)}</code>
               </div>
               <button type="button" onclick="copyLanUrl('${escapeHTML(url)}', this)"
@@ -2293,9 +2310,14 @@
               </button>
             </div>
           `).join('') + `
-            <p class="text-[11px] text-zinc-500 font-mono">
-              Apri questo indirizzo da un altro dispositivo nella stessa LAN (o visita <code class="text-zinc-300">${escapeHTML(info.origin || '')}</code> per rilevare automaticamente questa regia).
-            </p>
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <p class="text-[11px] text-zinc-500 font-mono">
+                ${currentRoomId
+                  ? `Modalità VPN/Stanza (<span class="text-zinc-300">${escapeHTML(currentRoomId)}</span>): funziona anche con VPN split-tunnel.`
+                  : `Auto-LAN attivo: apri su dispositivi nella stessa LAN o VPN full-tunnel.`}
+              </p>
+              ${vpnToggleBtn}
+            </div>
           `;
         } else {
           container.innerHTML = `
@@ -2308,6 +2330,33 @@
         // Ignora se non servito da worker.js
       }
     }
+
+    window.setVpnRoomMode = function (enable) {
+      if (enable) {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = '';
+        for (let i = 0; i < 6; i++) {
+          code += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        currentRoomId = code;
+      } else {
+        currentRoomId = '';
+      }
+      try {
+        const nextUrl = new URL(window.location.href);
+        if (currentRoomId) {
+          nextUrl.searchParams.set('room', currentRoomId);
+        } else {
+          nextUrl.searchParams.delete('room');
+        }
+        window.history.replaceState({}, '', nextUrl.toString());
+      } catch (e) { }
+      if (wsConnection) {
+        try { wsConnection.close(4002, 'Room mode changed'); } catch (e) { }
+        wsConnection = null;
+      }
+      connectLanSync();
+    };
 
     window.copyLanUrl = async function (url, btn) {
       try {
