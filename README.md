@@ -43,6 +43,9 @@ Synchronization relies on a dual-layer strategy:
 2. **Fallback: `StorageEvent` Listener**  
    Every state update commits to `localStorage` under `stage_monitor_app_state_v2`. Detached or cross-window contexts receive the native `storage` event, ensuring complete fault tolerance if `BroadcastChannel` is restricted by browser context policies.
 
+3. **Network / LAN Sync (Cloudflare Workers + WebRTC)**  
+   When deployed on Cloudflare (`worker.js` + `wrangler.jsonc`), devices on the same LAN automatically discover each other via `CF-Connecting-IP` over WebSocket (`/ws` with Hibernation API) without manual room codes, while OBS/Webcam feeds stream peer-to-peer via WebRTC (`RTCPeerConnection`). All state lives strictly in RAM (no SQLite persistence) and is protected by device approval, single-control session lock (`controlToken`), and Origin validation.
+
 ---
 
 ## Browser Throttling & Power Management Mitigations
@@ -105,8 +108,8 @@ The application requires no compilation or build pipeline. Open `index.html` dir
 open index.html
 ```
 
-### Static HTTP Server (Recommended)
-For full compliance with the Screen Wake Lock API and camera device permissions, serve the repository over `http://localhost` or HTTPS:
+### Static HTTP Server (Local Only)
+For full compliance with the Screen Wake Lock API and camera device permissions on the local machine, serve the repository over `http://localhost`:
 
 ```bash
 # Python 3
@@ -115,6 +118,30 @@ python3 -m http.server 8080
 # Node.js
 npx serve .
 ```
+
+### Cloudflare Workers (Serverless, Auto-Discovery LAN)
+L'app può girare in modalità completamente serverless su **Cloudflare Workers** (piano Free supportato) con Static Assets, Durable Object in-memory (nessun salvataggio su SQLite) e WebRTC P2P per lo streaming video OBS/Webcam verso altri dispositivi nella stessa LAN.
+
+#### Deploy tramite Repository GitHub (Consigliato)
+1. **Carica il repository su GitHub** assicurandoti che siano presenti `index.html`, `worker.js`, `wrangler.jsonc` e `.assetsignore`.
+2. Accedi alla **Cloudflare Dashboard** → **Workers & Pages** → **Create** → **Workers** → **Import a repository** (collega il tuo account GitHub e seleziona questo repository).
+3. Configura le impostazioni di build e deploy:
+   - **Project name**: `regia-monitor-spia` (o il nome definito in `wrangler.jsonc`)
+   - **Build command**: *(lascia vuoto, non serve alcuna build)*
+   - **Deploy command**: `npx wrangler deploy`
+   - **Root directory**: `/`
+4. Clicca **Save and Deploy**. Ogni `git push` sul branch principale aggiornerà automaticamente il Worker.
+5. *(Opzionale)* Collega un dominio personalizzato (es. `regia.xyz.com`) da **Workers & Pages** → seleziona il Worker → **Settings** → **Domains & Routes** → **Add** → **Custom domain**.
+
+#### Deploy da terminale (Wrangler CLI)
+```bash
+npx wrangler deploy
+```
+
+#### Utilizzo in Rete / LAN su Cloudflare
+- **Console di Regia (PC)**: apri `https://<tuo-dominio>/` (es. `https://regia.xyz.com/`). La configurazione resta salvata in `localStorage` e il `controlToken` in `sessionStorage` permette di ricaricare o riconnettersi senza perdere il ruolo di regia.
+- **Monitor Spia (altro dispositivo nella stessa LAN)**: apri `https://<tuo-dominio>/?stage=true` (oppure `https://<tuo-dominio>/`, che rileva la regia attiva e mostra il pulsante **Apri Monitor Spia**).
+- **Privacy & Sicurezza**: i nuovi dispositivi restano *in attesa di autorizzazione* finché non clicchi **Approva** dalla Console di Regia (oppure attivi **Auto-approva nuovi schermi nella LAN** in reti private). Un secondo dispositivo non può prendere il controllo mentre la tua regia è attiva.
 
 ### Studio Multi-Monitor Deployment
 

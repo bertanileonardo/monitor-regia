@@ -45,7 +45,8 @@
         </h1>
       </div>
       <div class="hidden md:flex items-center gap-2.5 text-xs text-zinc-400 border-l border-zinc-800/80 pl-3">
-        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 font-mono text-[11px] text-zinc-300">
+        <span
+          class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 font-mono text-[11px] text-zinc-300">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
           LIVE SYNC
         </span>
@@ -77,10 +78,22 @@
     </div>
   </header>
 
-<main id="stageRoot" class="hidden w-screen h-screen overflow-hidden flex flex-col relative select-none">
+  <main id="stageRoot" class="hidden w-screen h-screen overflow-hidden flex flex-col relative select-none">
     <!-- Monitor Spia Content Canvas (Dinamico a Colonna Singola o 2 Colonne Duplicate) -->
     <div id="stageContainer" class="w-full h-full flex transition-colors duration-200">
       <!-- Rendering dinamico colonne -->
+    </div>
+
+    <!-- Overlay autorizzazione/privacy per Monitor Spia remoto -->
+    <div id="stageAuthOverlay"
+      class="hidden fixed inset-0 z-50 bg-zinc-950/95 backdrop-blur flex flex-col items-center justify-center p-6 text-center">
+      <div class="max-w-md w-full bg-zinc-900 border border-zinc-800 rounded-xl p-6 shadow-2xl flex flex-col items-center gap-3">
+        <span id="stageAuthSpinner" class="w-3 h-3 rounded-full bg-[#f38020] animate-ping"></span>
+        <h2 id="stageAuthTitle" class="text-base font-semibold text-zinc-100">In attesa di autorizzazione</h2>
+        <p id="stageAuthMessage" class="text-xs text-zinc-400 leading-relaxed">
+          Conferma questo dispositivo dalla Console di Regia per visualizzare il Monitor Spia.
+        </p>
+      </div>
     </div>
 
     <!-- Badge watermark di presenza segnale -->
@@ -89,6 +102,23 @@
       CONFIDENCE MONITOR &bull; LIVE SYNC
     </div>
   </main>
+
+  <div id="lanDiscoveryBanner"
+    class="hidden max-w-[1920px] mx-auto px-4 pt-3">
+    <div class="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg bg-[#f38020]/10 border border-[#f38020]/40 text-xs">
+      <div class="flex items-center gap-2.5 text-zinc-200">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+        <span>
+          <strong class="text-white">Console di Regia attiva rilevata in questa LAN.</strong>
+          Collega questo dispositivo come schermo spia per ricevere i contenuti in tempo reale.
+        </span>
+      </div>
+      <a href="/?stage=true"
+        class="px-3 py-1.5 rounded-md bg-[#f38020] hover:bg-[#e07116] text-white font-medium text-xs transition shrink-0">
+        Apri Monitor Spia
+      </a>
+    </div>
+  </div>
 
   <main id="controlRoot" class="p-4 max-w-[1920px] mx-auto flex flex-col lg:flex-row gap-4 pb-16">
     <section class="w-full lg:w-[460px] xl:w-[480px] shrink-0 flex flex-col gap-3.5">
@@ -109,7 +139,8 @@
               <i data-lucide="clock" class="w-3.5 h-3.5 text-zinc-400"></i> Orologio
             </span>
             <input type="checkbox" id="modClock"
-              class="rounded border-zinc-700 bg-zinc-900 text-[#f38020] focus:ring-0 w-3.5 h-3.5 cursor-pointer" checked>
+              class="rounded border-zinc-700 bg-zinc-900 text-[#f38020] focus:ring-0 w-3.5 h-3.5 cursor-pointer"
+              checked>
           </label>
 
           <label
@@ -118,7 +149,8 @@
               <i data-lucide="message-square" class="w-3.5 h-3.5 text-zinc-400"></i> Textarea
             </span>
             <input type="checkbox" id="modTextarea"
-              class="rounded border-zinc-700 bg-zinc-900 text-[#f38020] focus:ring-0 w-3.5 h-3.5 cursor-pointer" checked>
+              class="rounded border-zinc-700 bg-zinc-900 text-[#f38020] focus:ring-0 w-3.5 h-3.5 cursor-pointer"
+              checked>
           </label>
 
           <label
@@ -152,17 +184,23 @@
         <div class="mt-2.5 pt-2.5 border-t border-zinc-800/70 flex items-center justify-between gap-1">
           <span class="text-[11px] font-mono text-zinc-500">Solo:</span>
           <div class="inline-flex rounded-md border border-zinc-800/90 bg-zinc-950 p-0.5 gap-0.5">
-            <button class="px-2 py-0.5 rounded text-[11px] text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/70 font-mono transition"
+            <button
+              class="px-2 py-0.5 rounded text-[11px] text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/70 font-mono transition"
               onclick="setSoloMode('clock')">Ora</button>
-            <button class="px-2 py-0.5 rounded text-[11px] text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/70 font-mono transition"
+            <button
+              class="px-2 py-0.5 rounded text-[11px] text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/70 font-mono transition"
               onclick="setSoloMode('textarea')">Text</button>
-            <button class="px-2 py-0.5 rounded text-[11px] text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/70 font-mono transition"
+            <button
+              class="px-2 py-0.5 rounded text-[11px] text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/70 font-mono transition"
               onclick="setSoloMode('prompter')">Gobbo</button>
-            <button class="px-2 py-0.5 rounded text-[11px] text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/70 font-mono transition"
+            <button
+              class="px-2 py-0.5 rounded text-[11px] text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/70 font-mono transition"
               onclick="setSoloMode('notes')">Note</button>
-            <button class="px-2 py-0.5 rounded text-[11px] text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/70 font-mono transition"
+            <button
+              class="px-2 py-0.5 rounded text-[11px] text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/70 font-mono transition"
               onclick="setSoloMode('webcam')">OBS</button>
-            <button class="px-2 py-0.5 rounded text-[11px] text-zinc-200 bg-zinc-800 hover:bg-zinc-700 font-mono transition"
+            <button
+              class="px-2 py-0.5 rounded text-[11px] text-zinc-200 bg-zinc-800 hover:bg-zinc-700 font-mono transition"
               onclick="setSoloMode('all')">Tutti</button>
           </div>
         </div>
@@ -174,7 +212,8 @@
             <i data-lucide="clock" class="w-3.5 h-3.5 text-zinc-400"></i>
             <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-200">Dimensione Orologio</h2>
           </div>
-          <span id="clockSizeDisplay" class="font-mono text-[#f38020] text-xs font-semibold bg-zinc-950 px-2 py-0.5 rounded border border-zinc-800">96px</span>
+          <span id="clockSizeDisplay"
+            class="font-mono text-[#f38020] text-xs font-semibold bg-zinc-950 px-2 py-0.5 rounded border border-zinc-800">96px</span>
         </div>
 
         <div class="space-y-2.5">
@@ -185,19 +224,23 @@
           </div>
 
           <div class="grid grid-cols-4 gap-1.5 text-xs font-mono">
-            <button class="py-1 px-1.5 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800/90 text-zinc-300 text-center transition"
+            <button
+              class="py-1 px-1.5 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800/90 text-zinc-300 text-center transition"
               onclick="setClockSizePreset(48)">
               48px <span class="text-[9px] text-zinc-500 block font-sans">SM</span>
             </button>
-            <button class="py-1 px-1.5 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800/90 text-zinc-300 text-center transition"
+            <button
+              class="py-1 px-1.5 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800/90 text-zinc-300 text-center transition"
               onclick="setClockSizePreset(96)">
               96px <span class="text-[9px] text-zinc-500 block font-sans">MD</span>
             </button>
-            <button class="py-1 px-1.5 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800/90 text-zinc-300 text-center transition"
+            <button
+              class="py-1 px-1.5 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800/90 text-zinc-300 text-center transition"
               onclick="setClockSizePreset(150)">
               150px <span class="text-[9px] text-zinc-500 block font-sans">LG</span>
             </button>
-            <button class="py-1 px-1.5 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800/90 text-zinc-300 text-center transition"
+            <button
+              class="py-1 px-1.5 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800/90 text-zinc-300 text-center transition"
               onclick="setClockSizePreset(220)">
               220px <span class="text-[9px] text-zinc-500 block font-sans">XL</span>
             </button>
@@ -234,7 +277,8 @@
           </div>
 
           <p class="text-[11px] text-zinc-500 leading-normal font-mono px-1">
-            Mirror 50/50 replica i contenuti su due monitor speculari. Separato abilita canali testo indipendenti per due conduttori.
+            Mirror 50/50 replica i contenuti su due monitor speculari. Separato abilita canali testo indipendenti per
+            due conduttori.
           </p>
         </div>
       </div>
@@ -253,9 +297,11 @@
           <span class="text-zinc-400 text-[11px] font-mono">Modifica:</span>
           <div class="inline-flex gap-1">
             <button id="btnColorTargetLeft" onclick="setColorTarget('left')"
-              class="px-2.5 py-0.5 rounded text-xs font-medium bg-zinc-800 text-zinc-100 border border-zinc-700 shadow-sm transition">Colonna SX</button>
+              class="px-2.5 py-0.5 rounded text-xs font-medium bg-zinc-800 text-zinc-100 border border-zinc-700 shadow-sm transition">Colonna
+              SX</button>
             <button id="btnColorTargetRight" onclick="setColorTarget('right')"
-              class="px-2.5 py-0.5 rounded text-xs font-medium text-zinc-400 hover:text-zinc-200 transition">Colonna DX</button>
+              class="px-2.5 py-0.5 rounded text-xs font-medium text-zinc-400 hover:text-zinc-200 transition">Colonna
+              DX</button>
           </div>
         </div>
 
@@ -312,7 +358,8 @@
               class="flex-1 py-1.5 px-3 rounded-md bg-[#f38020] hover:bg-[#e07116] font-medium text-white flex items-center justify-center gap-1.5 transition text-xs">
               <i data-lucide="play" class="w-3.5 h-3.5"></i> Avvia Feed
             </button>
-            <button id="btnStopCam" class="px-3 py-1.5 rounded-md bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-zinc-200 text-xs transition">
+            <button id="btnStopCam"
+              class="px-3 py-1.5 rounded-md bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-zinc-200 text-xs transition">
               Stop
             </button>
           </div>
@@ -326,13 +373,15 @@
       <div class="bg-zinc-900/60 border border-zinc-800/90 rounded-lg p-3.5 shadow-sm flex flex-col gap-3">
         <div class="flex items-center justify-between flex-wrap gap-2 border-b border-zinc-800/70 pb-2.5">
           <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded bg-zinc-800 border border-zinc-700 text-zinc-200 text-[11px] font-mono font-medium">
+            <span
+              class="px-2 py-0.5 rounded bg-zinc-800 border border-zinc-700 text-zinc-200 text-[11px] font-mono font-medium">
               TEXTAREA (SX)
             </span>
             <span class="text-xs text-zinc-500 font-mono">Inviato in tempo reale al monitor spia</span>
           </div>
 
-          <div class="flex items-center gap-2 bg-zinc-950 px-2.5 py-1 rounded-md border border-zinc-800 text-xs font-mono">
+          <div
+            class="flex items-center gap-2 bg-zinc-950 px-2.5 py-1 rounded-md border border-zinc-800 text-xs font-mono">
             <span class="text-zinc-500">Font:</span>
             <input type="range" id="textSizeSlider" min="20" max="180" step="4" value="72"
               class="w-28 accent-[#f38020] cursor-pointer">
@@ -383,13 +432,15 @@
         class="hidden bg-zinc-900/60 border border-zinc-800/90 rounded-lg p-3.5 shadow-sm flex flex-col gap-3">
         <div class="flex items-center justify-between flex-wrap gap-2 border-b border-zinc-800/70 pb-2.5">
           <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded bg-zinc-800 border border-zinc-700 text-zinc-200 text-[11px] font-mono font-medium">
+            <span
+              class="px-2 py-0.5 rounded bg-zinc-800 border border-zinc-700 text-zinc-200 text-[11px] font-mono font-medium">
               TEXTAREA SEPARATA (DX)
             </span>
             <span class="text-xs text-zinc-500 font-mono">Canale testo dedicato alla colonna destra</span>
           </div>
 
-          <div class="flex items-center gap-2 bg-zinc-950 px-2.5 py-1 rounded-md border border-zinc-800 text-xs font-mono">
+          <div
+            class="flex items-center gap-2 bg-zinc-950 px-2.5 py-1 rounded-md border border-zinc-800 text-xs font-mono">
             <span class="text-zinc-500">Font:</span>
             <input type="range" id="textSizeSliderRight" min="20" max="180" step="4" value="72"
               class="w-28 accent-[#f38020] cursor-pointer">
@@ -486,10 +537,49 @@
         </div>
       </div>
 
+      <div id="lanMonitorCard"
+        class="bg-zinc-900/60 border border-zinc-800/90 rounded-lg p-3.5 shadow-sm flex flex-col gap-2.5">
+        <div class="flex items-center justify-between pb-2 border-b border-zinc-800/70">
+          <div class="flex items-center gap-2">
+            <i data-lucide="wifi" class="w-3.5 h-3.5 text-zinc-400"></i>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-200">Monitor Spia in Rete (LAN)</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="lanClientsBadge"
+              class="px-2 py-0.5 rounded bg-zinc-950 border border-zinc-800 text-[10px] font-mono text-zinc-400">
+              0 schermi LAN
+            </span>
+            <span id="lanStatusBadge"
+              class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-zinc-950 border border-zinc-800 text-[10px] font-mono text-zinc-400">
+              <span class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>
+              Locale
+            </span>
+          </div>
+        </div>
+
+        <div id="lanUrlsContainer" class="flex flex-col gap-1.5 text-xs">
+          <p class="text-[11px] text-zinc-400 font-mono">
+            Apri <code class="px-1.5 py-0.5 rounded bg-zinc-950 border border-zinc-800 text-[#f38020]">/?stage=true</code> su un altro dispositivo nella stessa LAN.
+          </p>
+        </div>
+
+        <div id="lanSecurityControls" class="hidden pt-2 border-t border-zinc-800/70 flex flex-col gap-2">
+          <label class="flex items-center justify-between gap-2 text-[11px] text-zinc-300 cursor-pointer">
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span>Auto-approva nuovi schermi nella LAN</span>
+            </span>
+            <input type="checkbox" id="toggleAutoApproveLan"
+              class="rounded border-zinc-700 bg-zinc-900 text-[#f38020] focus:ring-0 w-3.5 h-3.5 cursor-pointer">
+          </label>
+          <div id="lanDevicesList" class="flex flex-col gap-1.5"></div>
+        </div>
+      </div>
+
     </section>
   </main>
 
-<script>
+  <script>
     function initIcons() {
       if (window.lucide) {
         lucide.createIcons();
@@ -498,12 +588,46 @@
 
     // Modalità Schermo 2 / Stage Display via query param
     const urlParams = new URLSearchParams(window.location.search);
+    const isLoopbackHost = ['localhost', '127.0.0.1', '::1', '[::1]', ''].includes(window.location.hostname);
     const isStageWindow = urlParams.get('stage') === 'true';
 
-    // Canale Broadcast per sincronizzazione multi-schermo
+    // Stanza opzionale (?room=...) - se assente, Cloudflare associa automaticamente i dispositivi nella stessa LAN
+    const currentRoomId = urlParams.get('room') || '';
+
+    // Identificativo univoco del client per sincronizzazione LAN / Cloudflare
+    const localClientId = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : 'client-' + Math.random().toString(36).slice(2) + '-' + Date.now().toString(36);
+
+    // Token di sessione per la Console di Regia: consente la riconnessione senza essere bloccati o declassati
+    const CONTROL_TOKEN_KEY = 'stage_monitor_control_token_v1';
+    let controlSessionToken = '';
+    if (!isStageWindow) {
+      try {
+        controlSessionToken = sessionStorage.getItem(CONTROL_TOKEN_KEY) || '';
+        if (!controlSessionToken) {
+          controlSessionToken = (window.crypto && crypto.randomUUID)
+            ? crypto.randomUUID()
+            : 'ctrl-' + Math.random().toString(36).slice(2) + '-' + Date.now().toString(36);
+          sessionStorage.setItem(CONTROL_TOKEN_KEY, controlSessionToken);
+        }
+      } catch (e) {
+        controlSessionToken = localClientId;
+      }
+    }
+
+    // Canale Broadcast per sincronizzazione multi-schermo locale + WebSocket per LAN/Cloudflare
     const STATE_STORAGE_KEY = 'stage_monitor_app_state_v2';
     const BROADCAST_CHANNEL_NAME = 'stage_monitor_sync_channel';
     const channel = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
+
+    let wsConnection = null;
+    let wsReconnectTimer = null;
+    let wsReconnectDelay = 1000;
+    let wsStopReconnect = false;
+    let lanConnectedStages = [];
+    let lanAutoApprove = false;
+    let lanServerMode = 'local';
 
     // Variabile per selezionare quale tema di colonna si sta modificando in regia ('left' o 'right')
     let currentThemeEditTarget = 'left';
@@ -542,6 +666,9 @@
     };
 
     let localVideoStream = null;
+    let remoteVideoStream = null;
+    const rtcPeerConnections = new Map(); // Control Room: stageClientId -> RTCPeerConnection
+    let stagePeerConnection = null;       // Stage Monitor: RTCPeerConnection verso Control Room
 
     // Carica stato da storage
     function loadSavedState() {
@@ -565,9 +692,27 @@
           state: appState,
           syncPrompterPos: syncPrompterPos
         });
+        sendWsMessage({
+          type: 'SYNC_STATE',
+          state: appState,
+          syncPrompterPos: syncPrompterPos,
+          senderId: localClientId
+        });
       } catch (e) {
         console.warn('Errore broadcast:', e);
       }
+    }
+
+    function sendWsMessage(payload) {
+      if (wsConnection && wsConnection.readyState === WebSocket.OPEN) {
+        try {
+          wsConnection.send(JSON.stringify(payload));
+          return true;
+        } catch (e) {
+          console.warn('Errore invio WebSocket:', e);
+        }
+      }
+      return false;
     }
 
     // ----------------------------------------------------
@@ -878,6 +1023,13 @@
         };
         localVideoStream = await navigator.mediaDevices.getUserMedia(constraints);
         attachVideoStream(document);
+
+        // Invia/aggiorna stream WebRTC verso eventuali Monitor Spia connessi in LAN
+        if (!isStageWindow && lanConnectedStages.length > 0) {
+          lanConnectedStages.forEach(s => {
+            if (s.clientId) startWebRtcBroadcastTo(s.clientId);
+          });
+        }
       } catch (err) {
         console.warn('Errore webcam/OBS:', err);
       }
@@ -888,6 +1040,11 @@
         localVideoStream.getTracks().forEach(t => t.stop());
         localVideoStream = null;
       }
+      if (!isStageWindow) {
+        closeAllControlPeerConnections();
+        sendWsMessage({ type: 'WEBRTC_STREAM_STOPPED' });
+      }
+      closeStagePeerConnection();
       document.querySelectorAll('.stage-video-element').forEach(v => {
         v.srcObject = null;
       });
@@ -904,15 +1061,125 @@
             // Accesso cross-origin a window.opener bloccato dal browser su file:// (silenzioso)
           }
         }
-        if (!localVideoStream || !root) return;
+        const activeStream = localVideoStream || remoteVideoStream;
+        if (!activeStream || !root) return;
         root.querySelectorAll('.stage-video-element').forEach(v => {
-          if (v.srcObject !== localVideoStream) {
-            v.srcObject = localVideoStream;
+          if (v.srcObject !== activeStream) {
+            v.srcObject = activeStream;
             v.play().catch(() => { });
           }
         });
       } catch (err) {
         console.warn('Errore attachVideoStream:', err);
+      }
+    }
+
+    // ----------------------------------------------------
+    // WEBRTC STREAMING VIDEO SU LAN (CONTROL -> STAGE)
+    // ----------------------------------------------------
+    function closeControlPeerConnection(targetId) {
+      const pc = rtcPeerConnections.get(targetId);
+      if (pc) {
+        try { pc.close(); } catch (e) { }
+        rtcPeerConnections.delete(targetId);
+      }
+    }
+
+    function closeAllControlPeerConnections() {
+      rtcPeerConnections.forEach((pc) => {
+        try { pc.close(); } catch (e) { }
+      });
+      rtcPeerConnections.clear();
+    }
+
+    function closeStagePeerConnection() {
+      if (stagePeerConnection) {
+        try { stagePeerConnection.close(); } catch (e) { }
+        stagePeerConnection = null;
+      }
+      remoteVideoStream = null;
+    }
+
+    async function startWebRtcBroadcastTo(targetId) {
+      if (isStageWindow || !localVideoStream || !window.RTCPeerConnection) return;
+      closeControlPeerConnection(targetId);
+
+      try {
+        const pc = new RTCPeerConnection({ iceServers: [] });
+        rtcPeerConnections.set(targetId, pc);
+
+        localVideoStream.getTracks().forEach(track => {
+          pc.addTrack(track, localVideoStream);
+        });
+
+        pc.onicecandidate = (event) => {
+          if (event.candidate) {
+            sendWsMessage({
+              type: 'WEBRTC_ICE',
+              targetId: targetId,
+              candidate: event.candidate
+            });
+          }
+        };
+
+        pc.onconnectionstatechange = () => {
+          if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
+            closeControlPeerConnection(targetId);
+          }
+        };
+
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        sendWsMessage({
+          type: 'WEBRTC_OFFER',
+          targetId: targetId,
+          sdp: pc.localDescription
+        });
+      } catch (err) {
+        console.warn('Errore avvio WebRTC verso stage:', err);
+        closeControlPeerConnection(targetId);
+      }
+    }
+
+    async function handleWebRtcOffer(msg) {
+      if (!isStageWindow || !window.RTCPeerConnection || !msg.sdp) return;
+      closeStagePeerConnection();
+
+      try {
+        const pc = new RTCPeerConnection({ iceServers: [] });
+        stagePeerConnection = pc;
+
+        pc.ontrack = (event) => {
+          if (event.streams && event.streams[0]) {
+            remoteVideoStream = event.streams[0];
+          } else {
+            if (!remoteVideoStream) remoteVideoStream = new MediaStream();
+            remoteVideoStream.addTrack(event.track);
+          }
+          attachVideoStream(document);
+        };
+
+        pc.onicecandidate = (event) => {
+          if (event.candidate && msg.fromId) {
+            sendWsMessage({
+              type: 'WEBRTC_ICE',
+              targetId: msg.fromId,
+              candidate: event.candidate
+            });
+          }
+        };
+
+        await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        sendWsMessage({
+          type: 'WEBRTC_ANSWER',
+          targetId: msg.fromId,
+          sdp: pc.localDescription
+        });
+      } catch (err) {
+        console.warn('Errore gestione offerta WebRTC:', err);
+        closeStagePeerConnection();
       }
     }
 
@@ -1288,9 +1555,10 @@
           try {
             const url = new URL(window.location.href);
             url.searchParams.set('stage', 'true');
+            if (currentRoomId) url.searchParams.set('room', currentRoomId);
             winUrl = url.href;
           } catch (e) {
-            winUrl = window.location.pathname + '?stage=true';
+            winUrl = window.location.pathname + '?stage=true&room=' + encodeURIComponent(currentRoomId);
           }
           const stageWin = window.open(
             winUrl,
@@ -1488,8 +1756,12 @@
           e.preventDefault();
           appState.prompter.isPlaying = !appState.prompter.isPlaying;
           persistAndBroadcast();
-          refreshPreview();
-          syncControlRoomInputs();
+          if (isStageWindow) {
+            renderDisplay(document.getElementById('stageContainer'), false);
+          } else {
+            refreshPreview();
+            syncControlRoomInputs();
+          }
           return;
         }
 
@@ -1609,49 +1881,448 @@
     };
 
     // ----------------------------------------------------
-    // ASCOLTO SINCRONIZZAZIONE (BROADCAST & LOCALSTORAGE)
+    // ASCOLTO SINCRONIZZAZIONE (BROADCAST, LOCALSTORAGE & LAN WEBSOCKET)
     // ----------------------------------------------------
+    function applyIncomingState(nextState, syncPrompterPos = false) {
+      if (!nextState) return;
+      appState = nextState;
+
+      if (isStageWindow) {
+        hideStageAuthOverlay();
+        const stageContainer = document.getElementById('stageContainer');
+        renderDisplay(stageContainer, false);
+        if (syncPrompterPos) {
+          setupPrompterScrollElements(stageContainer);
+        }
+        if (appState.modules.webcam) {
+          if (wsConnection && wsConnection.readyState === WebSocket.OPEN && !localVideoStream) {
+            if (!remoteVideoStream && !stagePeerConnection) {
+              sendWsMessage({ type: 'WEBRTC_REQUEST_STREAM' });
+            }
+          } else if (isLoopbackHost && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            if (!localVideoStream) {
+              startCamera(appState.activeCameraId || '');
+            }
+          }
+        } else {
+          if (localVideoStream || remoteVideoStream || stagePeerConnection) {
+            stopCamera();
+          }
+        }
+      } else {
+        refreshPreview();
+        syncControlRoomInputs();
+      }
+    }
+
     channel.onmessage = (event) => {
       const data = event.data;
       if (data && data.type === 'SYNC_STATE') {
-        appState = data.state;
-        if (isStageWindow) {
-          const stageContainer = document.getElementById('stageContainer');
-          renderDisplay(stageContainer, false);
-          if (data.syncPrompterPos) {
-            setupPrompterScrollElements(stageContainer);
-          }
-          if (appState.modules.webcam && !localVideoStream) {
-            startCamera(appState.activeCameraId || '');
-          } else if (!appState.modules.webcam && localVideoStream) {
-            stopCamera();
-          }
-        } else {
-          refreshPreview();
-          syncControlRoomInputs();
-        }
+        applyIncomingState(data.state, !!data.syncPrompterPos);
       }
     };
 
     window.addEventListener('storage', (e) => {
       if (e.key === STATE_STORAGE_KEY && e.newValue) {
         try {
-          appState = JSON.parse(e.newValue);
-          if (isStageWindow) {
-            const stageContainer = document.getElementById('stageContainer');
-            renderDisplay(stageContainer, false);
-            if (appState.modules.webcam && !localVideoStream) {
-              startCamera(appState.activeCameraId || '');
-            } else if (!appState.modules.webcam && localVideoStream) {
-              stopCamera();
-            }
-          } else {
-            refreshPreview();
-            syncControlRoomInputs();
-          }
+          applyIncomingState(JSON.parse(e.newValue), false);
         } catch (err) { }
       }
     });
+
+    function connectLanSync() {
+      if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') {
+        updateLanStatusUI(false);
+        return;
+      }
+
+      const wsProto = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+      const roomQuery = currentRoomId ? '?room=' + encodeURIComponent(currentRoomId) : '';
+      const wsUrl = wsProto + window.location.host + '/ws' + roomQuery;
+
+      try {
+        const ws = new WebSocket(wsUrl);
+        wsConnection = ws;
+
+        ws.onopen = () => {
+          wsReconnectDelay = 1000;
+          sendWsMessage({
+            type: 'CLIENT_HELLO',
+            clientId: localClientId,
+            role: isStageWindow ? 'stage' : 'control',
+            controlToken: isStageWindow ? '' : controlSessionToken,
+            label: navigator.platform || 'Browser'
+          });
+          if (!isStageWindow) {
+            const banner = document.getElementById('lanDiscoveryBanner');
+            if (banner) banner.classList.add('hidden');
+            updateLanStatusUI(true);
+            fetchLanNetworkInfo();
+            // Pubblica lo stato corrente ai monitor spia appena connessi
+            sendWsMessage({
+              type: 'SYNC_STATE',
+              state: appState,
+              syncPrompterPos: true,
+              senderId: localClientId
+            });
+          } else {
+            sendWsMessage({ type: 'REQUEST_STATE' });
+          }
+        };
+
+        ws.onmessage = async (event) => {
+          let msg;
+          try {
+            msg = JSON.parse(event.data);
+          } catch (e) {
+            return;
+          }
+          if (!msg || !msg.type) return;
+
+          switch (msg.type) {
+            case 'SYNC_STATE':
+              if (msg.senderId !== localClientId) {
+                applyIncomingState(msg.state, !!msg.syncPrompterPos);
+              }
+              break;
+
+            case 'REQUEST_STATE':
+              if (!isStageWindow) {
+                sendWsMessage({
+                  type: 'SYNC_STATE',
+                  state: appState,
+                  syncPrompterPos: true,
+                  senderId: localClientId
+                });
+              }
+              break;
+
+            case 'LAN_CLIENTS_UPDATE':
+              if (!isStageWindow) {
+                lanConnectedStages = Array.isArray(msg.stages) ? msg.stages : [];
+                lanAutoApprove = !!msg.autoApprove;
+                updateLanClientsBadge();
+                renderLanDevicesList();
+              }
+              break;
+
+            case 'STAGE_PENDING':
+              if (isStageWindow) {
+                showStageAuthOverlay(
+                  'In attesa di autorizzazione',
+                  'Conferma questo dispositivo dalla Console di Regia per visualizzare il Monitor Spia.',
+                  true
+                );
+              }
+              break;
+
+            case 'STAGE_APPROVED':
+              if (isStageWindow) {
+                hideStageAuthOverlay();
+              }
+              break;
+
+            case 'STAGE_REJECTED':
+              if (isStageWindow) {
+                wsStopReconnect = true;
+                showStageAuthOverlay(
+                  'Accesso negato',
+                  'La Console di Regia ha rifiutato o disconnesso questo dispositivo.',
+                  false
+                );
+              }
+              break;
+
+            case 'CONTROL_DISCONNECTED':
+              if (isStageWindow) {
+                closeStagePeerConnection();
+                showStageAuthOverlay(
+                  'Regia disconnessa',
+                  'In attesa che la Console di Regia torni online nella LAN...',
+                  true
+                );
+              }
+              break;
+
+            case 'CONTROL_ALREADY_ACTIVE':
+              if (!isStageWindow) {
+                wsStopReconnect = true;
+                const banner = document.getElementById('lanDiscoveryBanner');
+                if (banner) banner.classList.remove('hidden');
+              }
+              break;
+
+            case 'STAGE_JOINED':
+              if (!isStageWindow && msg.clientId) {
+                sendWsMessage({
+                  type: 'SYNC_STATE',
+                  state: appState,
+                  syncPrompterPos: true,
+                  senderId: localClientId
+                });
+                if (appState.modules.webcam && localVideoStream) {
+                  startWebRtcBroadcastTo(msg.clientId);
+                }
+              }
+              break;
+
+            case 'STAGE_LEFT':
+              if (!isStageWindow && msg.clientId) {
+                closeControlPeerConnection(msg.clientId);
+              }
+              break;
+
+            case 'WEBRTC_REQUEST_STREAM':
+              if (!isStageWindow && msg.fromId && localVideoStream) {
+                startWebRtcBroadcastTo(msg.fromId);
+              }
+              break;
+
+            case 'WEBRTC_OFFER':
+              if (isStageWindow) {
+                await handleWebRtcOffer(msg);
+              }
+              break;
+
+            case 'WEBRTC_ANSWER':
+              if (!isStageWindow && msg.fromId && msg.sdp) {
+                const pc = rtcPeerConnections.get(msg.fromId);
+                if (pc) {
+                  try {
+                    await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+                  } catch (e) { }
+                }
+              }
+              break;
+
+            case 'WEBRTC_ICE':
+              if (msg.candidate) {
+                const pc = isStageWindow
+                  ? stagePeerConnection
+                  : rtcPeerConnections.get(msg.fromId);
+                if (pc) {
+                  try {
+                    await pc.addIceCandidate(new RTCIceCandidate(msg.candidate));
+                  } catch (e) { }
+                }
+              }
+              break;
+
+            case 'WEBRTC_STREAM_STOPPED':
+              if (isStageWindow) {
+                closeStagePeerConnection();
+                document.querySelectorAll('.stage-video-element').forEach(v => {
+                  v.srcObject = null;
+                });
+              }
+              break;
+          }
+        };
+
+        ws.onclose = (event) => {
+          if (event && event.code === 4002) return;
+          if (wsConnection === ws) wsConnection = null;
+          if (!isStageWindow) {
+            lanConnectedStages = [];
+            updateLanStatusUI(false);
+            updateLanClientsBadge();
+            renderLanDevicesList();
+          }
+          if (wsStopReconnect) return;
+          clearTimeout(wsReconnectTimer);
+          wsReconnectTimer = setTimeout(() => {
+            wsReconnectDelay = Math.min(5000, wsReconnectDelay * 1.5);
+            connectLanSync();
+          }, wsReconnectDelay);
+        };
+
+        ws.onerror = () => {
+          // Gestito da onclose
+        };
+      } catch (e) {
+        if (!isStageWindow) updateLanStatusUI(false);
+      }
+    }
+
+    function updateLanStatusUI(connected) {
+      const badge = document.getElementById('lanStatusBadge');
+      if (!badge) return;
+      if (connected) {
+        const label = lanServerMode === 'cloudflare' ? 'Cloudflare' : 'LAN Attiva';
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-800/70 text-[10px] font-mono text-emerald-300';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>${label}`;
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-zinc-950 border border-zinc-800 text-[10px] font-mono text-zinc-400';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>Locale';
+      }
+    }
+
+    function showStageAuthOverlay(title, message, showSpinner) {
+      const overlay = document.getElementById('stageAuthOverlay');
+      const titleEl = document.getElementById('stageAuthTitle');
+      const msgEl = document.getElementById('stageAuthMessage');
+      const spinner = document.getElementById('stageAuthSpinner');
+      if (!overlay) return;
+      if (titleEl) titleEl.textContent = title;
+      if (msgEl) msgEl.textContent = message;
+      if (spinner) spinner.classList.toggle('hidden', !showSpinner);
+      overlay.classList.remove('hidden');
+    }
+
+    function hideStageAuthOverlay() {
+      const overlay = document.getElementById('stageAuthOverlay');
+      if (overlay) overlay.classList.add('hidden');
+    }
+
+    function renderLanDevicesList() {
+      const controls = document.getElementById('lanSecurityControls');
+      const list = document.getElementById('lanDevicesList');
+      const toggle = document.getElementById('toggleAutoApproveLan');
+      if (!controls || !list) return;
+
+      const isConnected = !!(wsConnection && wsConnection.readyState === WebSocket.OPEN);
+      controls.classList.toggle('hidden', !isConnected);
+
+      if (toggle) {
+        toggle.checked = lanAutoApprove;
+        if (!toggle.dataset.bound) {
+          toggle.dataset.bound = 'true';
+          toggle.addEventListener('change', () => {
+            sendWsMessage({ type: 'SET_AUTO_APPROVE', enabled: toggle.checked });
+          });
+        }
+      }
+
+      if (lanConnectedStages.length === 0) {
+        list.innerHTML = '';
+        return;
+      }
+
+      list.innerHTML = lanConnectedStages.map(s => {
+        const cid = escapeHTML(s.clientId);
+        const label = escapeHTML(s.label || 'Dispositivo LAN');
+        if (!s.approved) {
+          return `
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md bg-amber-950/30 border border-amber-700/50 text-[11px]">
+              <span class="text-amber-200 font-medium truncate">Richiesta: ${label}</span>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="approveLanStage('${cid}')"
+                  class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-medium transition">Approva</button>
+                <button type="button" onclick="rejectLanStage('${cid}')"
+                  class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-rose-700 text-zinc-200 font-medium transition">Rifiuta</button>
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md bg-zinc-950 border border-zinc-800 text-[11px]">
+            <span class="text-zinc-300 flex items-center gap-1.5 truncate">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+              ${label}
+            </span>
+            <button type="button" onclick="rejectLanStage('${cid}')"
+              class="px-2 py-0.5 rounded bg-zinc-900 hover:bg-rose-900/60 border border-zinc-800 text-zinc-400 hover:text-rose-200 shrink-0 transition">Disconnetti</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.approveLanStage = function (clientId) {
+      sendWsMessage({ type: 'APPROVE_STAGE', targetId: clientId });
+    };
+
+    window.rejectLanStage = function (clientId) {
+      sendWsMessage({ type: 'REJECT_STAGE', targetId: clientId });
+    };
+
+    function updateLanClientsBadge() {
+      const badge = document.getElementById('lanClientsBadge');
+      if (!badge) return;
+      const approvedCount = lanConnectedStages.filter(s => s.approved).length;
+      const pendingCount = lanConnectedStages.filter(s => !s.approved).length;
+      if (approvedCount === 0 && pendingCount === 0) {
+        badge.textContent = '0 schermi';
+        badge.className = 'px-2 py-0.5 rounded bg-zinc-950 border border-zinc-800 text-[10px] font-mono text-zinc-400';
+      } else if (pendingCount > 0) {
+        badge.textContent = `${approvedCount} attivi • ${pendingCount} in attesa`;
+        badge.className = 'px-2 py-0.5 rounded bg-amber-950/60 border border-amber-700/60 text-[10px] font-mono text-amber-300';
+      } else {
+        badge.textContent = `${approvedCount} conness${approvedCount === 1 ? 'o' : 'i'}`;
+        badge.className = 'px-2 py-0.5 rounded bg-zinc-950 border border-[#f38020]/50 text-[10px] font-mono text-[#f38020]';
+      }
+    }
+
+    async function checkLanControlDiscovery() {
+      if (isStageWindow || (window.location.protocol !== 'http:' && window.location.protocol !== 'https:')) {
+        return;
+      }
+      try {
+        const roomQuery = currentRoomId ? '?room=' + encodeURIComponent(currentRoomId) : '';
+        const res = await fetch('/api/discover' + roomQuery, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const banner = document.getElementById('lanDiscoveryBanner');
+        if (banner && data && data.hasControl) {
+          banner.classList.remove('hidden');
+        }
+      } catch (e) { }
+    }
+
+    async function fetchLanNetworkInfo() {
+      const container = document.getElementById('lanUrlsContainer');
+      if (!container) return;
+      try {
+        const roomQuery = currentRoomId ? '?room=' + encodeURIComponent(currentRoomId) : '';
+        const res = await fetch('/api/network-info' + roomQuery, { cache: 'no-store' });
+        if (!res.ok) return;
+        const info = await res.json();
+        lanServerMode = info.mode === 'cloudflare' ? 'cloudflare' : 'lan';
+        updateLanStatusUI(!!(wsConnection && wsConnection.readyState === WebSocket.OPEN));
+
+        const urls = Array.isArray(info.stageUrls) ? info.stageUrls : [];
+        if (urls.length > 0) {
+          container.innerHTML = urls.map((url, idx) => `
+            <div class="flex items-center justify-between gap-2 bg-zinc-950 border border-zinc-800 rounded-md px-2.5 py-1.5">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-[10px] font-mono uppercase text-zinc-500 shrink-0">${info.mode === 'cloudflare' ? 'STAGE' : (urls.length > 1 ? 'URL ' + (idx + 1) : 'LAN')}</span>
+                <code class="text-xs font-mono text-emerald-400 truncate select-all">${escapeHTML(url)}</code>
+              </div>
+              <button type="button" onclick="copyLanUrl('${escapeHTML(url)}', this)"
+                class="px-2 py-1 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-medium text-zinc-200 shrink-0 transition">
+                Copia
+              </button>
+            </div>
+          `).join('') + `
+            <p class="text-[11px] text-zinc-500 font-mono">
+              Apri questo indirizzo da un altro dispositivo nella stessa LAN (o visita <code class="text-zinc-300">${escapeHTML(info.origin || '')}</code> per rilevare automaticamente questa regia).
+            </p>
+          `;
+        } else {
+          container.innerHTML = `
+            <p class="text-[11px] text-zinc-400 font-mono">
+              Server attivo sulla porta ${escapeHTML(info.port)}. Apri <code class="text-emerald-400">http://&lt;IP-LAN&gt;:${escapeHTML(info.port)}/?stage=true</code> dall'altro dispositivo.
+            </p>
+          `;
+        }
+      } catch (e) {
+        // Ignora se non servito da worker.js
+      }
+    }
+
+    window.copyLanUrl = async function (url, btn) {
+      try {
+        await navigator.clipboard.writeText(url);
+        if (btn) {
+          const prev = btn.textContent;
+          btn.textContent = 'Copiato!';
+          btn.classList.add('text-emerald-400', 'border-emerald-700');
+          setTimeout(() => {
+            btn.textContent = prev;
+            btn.classList.remove('text-emerald-400', 'border-emerald-700');
+          }, 1500);
+        }
+      } catch (e) { }
+    };
 
     // ----------------------------------------------------
     // BOOTSTRAP APPLICAZIONE
@@ -1678,7 +2349,9 @@
 
         if (appState.modules.webcam) {
           try {
-            startCamera(appState.activeCameraId || '');
+            if (isLoopbackHost && !urlParams.get('room')) {
+              startCamera(appState.activeCameraId || '');
+            }
           } catch (e) { }
         }
 
@@ -1708,6 +2381,11 @@
       try {
         setupKeyboardShortcuts();
       } catch (e) { }
+      try {
+        checkLanControlDiscovery().finally(() => connectLanSync());
+      } catch (e) {
+        try { connectLanSync(); } catch (err) { }
+      }
       try {
         initIcons();
       } catch (e) { }

@@ -1,0 +1,25 @@
+{
+  "name": "regia-monitor-spia",
+  "main": "worker.js",
+  "compatibility_date": "2025-01-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "not_found_handling": "none",
+    "run_worker_first": ["/ws", "/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "REGIA_ROOM",
+        "class_name": "RegiaRoom"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["RegiaRoom"]
+    }
+  ]
+}
