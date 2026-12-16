@@ -366,6 +366,45 @@
         </div>
       </div>
 
+      <div id="lanMonitorCard"
+        class="bg-zinc-900/60 border border-zinc-800/90 rounded-lg p-3.5 shadow-sm flex flex-col gap-2.5">
+        <div class="flex items-center justify-between pb-2 border-b border-zinc-800/70">
+          <div class="flex items-center gap-2">
+            <i data-lucide="wifi" class="w-3.5 h-3.5 text-zinc-400"></i>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-200">Monitor Spia in Rete (LAN)</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="lanClientsBadge"
+              class="px-2 py-0.5 rounded bg-zinc-950 border border-zinc-800 text-[10px] font-mono text-zinc-400">
+              0 schermi LAN
+            </span>
+            <span id="lanStatusBadge"
+              class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-zinc-950 border border-zinc-800 text-[10px] font-mono text-zinc-400">
+              <span class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>
+              Locale
+            </span>
+          </div>
+        </div>
+
+        <div id="lanUrlsContainer" class="flex flex-col gap-1.5 text-xs">
+          <p class="text-[11px] text-zinc-400 font-mono">
+            Apri <code class="px-1.5 py-0.5 rounded bg-zinc-950 border border-zinc-800 text-[#f38020]">/?stage=true</code> su un altro dispositivo nella stessa LAN.
+          </p>
+        </div>
+
+        <div id="lanSecurityControls" class="hidden pt-2 border-t border-zinc-800/70 flex flex-col gap-2">
+          <label class="flex items-center justify-between gap-2 text-[11px] text-zinc-300 cursor-pointer">
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span>Auto-approva nuovi schermi nella LAN</span>
+            </span>
+            <input type="checkbox" id="toggleAutoApproveLan"
+              class="rounded border-zinc-700 bg-zinc-900 text-[#f38020] focus:ring-0 w-3.5 h-3.5 cursor-pointer">
+          </label>
+          <div id="lanDevicesList" class="flex flex-col gap-1.5"></div>
+        </div>
+      </div>
+
     </section>
 
     <section class="flex-1 flex flex-col gap-3.5">
@@ -534,45 +573,6 @@
         <div
           class="w-full aspect-video rounded-md overflow-hidden border border-zinc-800 bg-black relative flex items-center justify-center shadow-inner">
           <div id="previewContainer" class="w-full h-full"></div>
-        </div>
-      </div>
-
-      <div id="lanMonitorCard"
-        class="bg-zinc-900/60 border border-zinc-800/90 rounded-lg p-3.5 shadow-sm flex flex-col gap-2.5">
-        <div class="flex items-center justify-between pb-2 border-b border-zinc-800/70">
-          <div class="flex items-center gap-2">
-            <i data-lucide="wifi" class="w-3.5 h-3.5 text-zinc-400"></i>
-            <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-200">Monitor Spia in Rete (LAN)</h3>
-          </div>
-          <div class="flex items-center gap-2">
-            <span id="lanClientsBadge"
-              class="px-2 py-0.5 rounded bg-zinc-950 border border-zinc-800 text-[10px] font-mono text-zinc-400">
-              0 schermi LAN
-            </span>
-            <span id="lanStatusBadge"
-              class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-zinc-950 border border-zinc-800 text-[10px] font-mono text-zinc-400">
-              <span class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>
-              Locale
-            </span>
-          </div>
-        </div>
-
-        <div id="lanUrlsContainer" class="flex flex-col gap-1.5 text-xs">
-          <p class="text-[11px] text-zinc-400 font-mono">
-            Apri <code class="px-1.5 py-0.5 rounded bg-zinc-950 border border-zinc-800 text-[#f38020]">/?stage=true</code> su un altro dispositivo nella stessa LAN.
-          </p>
-        </div>
-
-        <div id="lanSecurityControls" class="hidden pt-2 border-t border-zinc-800/70 flex flex-col gap-2">
-          <label class="flex items-center justify-between gap-2 text-[11px] text-zinc-300 cursor-pointer">
-            <span class="flex items-center gap-1.5">
-              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
-              <span>Auto-approva nuovi schermi nella LAN</span>
-            </span>
-            <input type="checkbox" id="toggleAutoApproveLan"
-              class="rounded border-zinc-700 bg-zinc-900 text-[#f38020] focus:ring-0 w-3.5 h-3.5 cursor-pointer">
-          </label>
-          <div id="lanDevicesList" class="flex flex-col gap-1.5"></div>
         </div>
       </div>
 
