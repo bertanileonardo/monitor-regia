@@ -87,7 +87,8 @@
     <!-- Overlay autorizzazione/privacy per Monitor Spia remoto -->
     <div id="stageAuthOverlay"
       class="hidden fixed inset-0 z-50 bg-zinc-950/95 backdrop-blur flex flex-col items-center justify-center p-6 text-center">
-      <div class="max-w-md w-full bg-zinc-900 border border-zinc-800 rounded-xl p-6 shadow-2xl flex flex-col items-center gap-3">
+      <div
+        class="max-w-md w-full bg-zinc-900 border border-zinc-800 rounded-xl p-6 shadow-2xl flex flex-col items-center gap-3">
         <span id="stageAuthSpinner" class="w-3 h-3 rounded-full bg-[#f38020] animate-ping"></span>
         <h2 id="stageAuthTitle" class="text-base font-semibold text-zinc-100">In attesa di autorizzazione</h2>
         <p id="stageAuthMessage" class="text-xs text-zinc-400 leading-relaxed">
@@ -103,9 +104,9 @@
     </div>
   </main>
 
-  <div id="lanDiscoveryBanner"
-    class="hidden max-w-[1920px] mx-auto px-4 pt-3">
-    <div class="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg bg-[#f38020]/10 border border-[#f38020]/40 text-xs">
+  <div id="lanDiscoveryBanner" class="hidden max-w-[1920px] mx-auto px-4 pt-3">
+    <div
+      class="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg bg-[#f38020]/10 border border-[#f38020]/40 text-xs">
       <div class="flex items-center gap-2.5 text-zinc-200">
         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
         <span>
@@ -165,7 +166,7 @@
           <label
             class="flex items-center justify-between p-2 rounded-md bg-zinc-950/70 border border-zinc-800/80 hover:border-zinc-700 hover:bg-zinc-900/50 cursor-pointer transition">
             <span class="flex items-center gap-2 font-medium text-zinc-300">
-              <i data-lucide="video" class="w-3.5 h-3.5 text-zinc-400"></i> OBS / Video
+              <i data-lucide="video" class="w-3.5 h-3.5 text-zinc-400"></i> Video
             </span>
             <input type="checkbox" id="modWebcam"
               class="rounded border-zinc-700 bg-zinc-900 text-[#f38020] focus:ring-0 w-3.5 h-3.5 cursor-pointer">
@@ -198,7 +199,7 @@
               onclick="setSoloMode('notes')">Note</button>
             <button
               class="px-2 py-0.5 rounded text-[11px] text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/70 font-mono transition"
-              onclick="setSoloMode('webcam')">OBS</button>
+              onclick="setSoloMode('webcam')">Video</button>
             <button
               class="px-2 py-0.5 rounded text-[11px] text-zinc-200 bg-zinc-800 hover:bg-zinc-700 font-mono transition"
               onclick="setSoloMode('all')">Tutti</button>
@@ -212,8 +213,12 @@
             <i data-lucide="clock" class="w-3.5 h-3.5 text-zinc-400"></i>
             <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-200">Dimensione Orologio</h2>
           </div>
-          <span id="clockSizeDisplay"
-            class="font-mono text-[#f38020] text-xs font-semibold bg-zinc-950 px-2 py-0.5 rounded border border-zinc-800">96px</span>
+          <div
+            class="flex items-center gap-1 font-mono text-[#f38020] text-xs font-semibold bg-zinc-950 px-2 py-0.5 rounded border border-zinc-800">
+            <input type="number" id="clockSizeDisplay" min="24" max="260" step="4" value="96"
+              class="w-12 bg-transparent text-right focus:outline-none">
+            <span class="text-zinc-500 text-[10px]">px</span>
+          </div>
         </div>
 
         <div class="space-y-2.5">
@@ -280,6 +285,52 @@
             Mirror 50/50 replica i contenuti su due monitor speculari. Separato abilita canali testo indipendenti per
             due conduttori.
           </p>
+        </div>
+      </div>
+
+      <div class="bg-zinc-900/60 border border-zinc-800/90 rounded-lg p-3.5 shadow-sm flex flex-col gap-2.5">
+        <div class="flex items-center justify-between pb-2 border-b border-zinc-800/70">
+          <div class="flex items-center gap-2">
+            <i data-lucide="grid-2x2" class="w-3.5 h-3.5 text-zinc-400"></i>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-200">Mosaico Celle</h2>
+          </div>
+          <span class="font-mono text-[10px] text-zinc-500 uppercase">Cell Grid</span>
+        </div>
+
+        <div id="mosaicLayoutsGrid" class="grid grid-cols-3 gap-1.5 text-[10px] font-mono">
+          <!-- Popolato dinamicamente da MOSAIC_LAYOUTS -->
+        </div>
+
+        <div class="pt-2 border-t border-zinc-800/70 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-mono uppercase text-zinc-500">Ordine Celle (Moduli Attivi)</span>
+            <span class="text-[10px] font-mono text-zinc-600">↑ ↓ sposta</span>
+          </div>
+          <div id="mosaicCellOrderList" class="flex flex-col gap-1">
+            <!-- Popolato dinamicamente -->
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-zinc-800/70 flex flex-col gap-2">
+          <div id="mosaicPresetsBar" class="flex flex-wrap items-center gap-1.5">
+            <!-- Popolato dinamicamente da localStorage -->
+          </div>
+          <div id="mosaicPresetEditor"
+            class="hidden p-2.5 rounded-md bg-zinc-950 border border-zinc-800 flex flex-col gap-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span id="mosaicPresetEditorTitle" class="font-mono text-[11px] text-zinc-300 font-semibold">Salva Configurazione Mosaico</span>
+              <button type="button" onclick="closeMosaicPresetEditor()"
+                class="text-zinc-500 hover:text-zinc-300 text-xs font-mono">✕</button>
+            </div>
+            <input type="text" id="mpEditName" placeholder="Nome configurazione (es. Studio 2+1 Gobbo)"
+              class="w-full bg-zinc-900 border border-zinc-800 rounded px-2 py-1 text-xs text-zinc-100 focus:outline-none focus:border-[#f38020]">
+            <div class="flex items-center justify-end gap-1.5">
+              <button type="button" onclick="closeMosaicPresetEditor()"
+                class="px-2.5 py-1 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 text-[11px]">Annulla</button>
+              <button type="button" onclick="saveMosaicPresetFromEditor()"
+                class="px-2.5 py-1 rounded bg-[#f38020] hover:bg-[#e07116] text-white font-medium text-[11px]">Salva</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -351,12 +402,12 @@
         <div class="space-y-2 text-xs">
           <select id="cameraDeviceSelect"
             class="w-full bg-zinc-950 border border-zinc-800 rounded-md p-1.5 text-xs text-zinc-200 focus:outline-none focus:border-[#f38020]">
-            <option value="">-- Seleziona Telecamera / OBS Virtual Camera --</option>
+            <option value="">--Seleziona Sorgente --</option>
           </select>
           <div class="flex gap-2">
             <button id="btnStartCam"
               class="flex-1 py-1.5 px-3 rounded-md bg-[#f38020] hover:bg-[#e07116] font-medium text-white flex items-center justify-center gap-1.5 transition text-xs">
-              <i data-lucide="play" class="w-3.5 h-3.5"></i> Avvia Feed
+              <i data-lucide="play" class="w-3.5 h-3.5"></i> Avvia
             </button>
             <button id="btnStopCam"
               class="px-3 py-1.5 rounded-md bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-zinc-200 text-xs transition">
@@ -388,7 +439,9 @@
 
         <div id="lanUrlsContainer" class="flex flex-col gap-1.5 text-xs">
           <p class="text-[11px] text-zinc-400 font-mono">
-            Apri <code class="px-1.5 py-0.5 rounded bg-zinc-950 border border-zinc-800 text-[#f38020]">/?stage=true</code> su un altro dispositivo nella stessa LAN.
+            Apri <code
+              class="px-1.5 py-0.5 rounded bg-zinc-950 border border-zinc-800 text-[#f38020]">/?stage=true</code> su un
+            altro dispositivo nella stessa LAN.
           </p>
         </div>
 
@@ -424,7 +477,11 @@
             <span class="text-zinc-500">Font:</span>
             <input type="range" id="textSizeSlider" min="20" max="180" step="4" value="72"
               class="w-28 accent-[#f38020] cursor-pointer">
-            <span id="textSizeDisplay" class="text-[#f38020] w-12 text-right font-semibold">72px</span>
+            <div class="flex items-center gap-0.5">
+              <input type="number" id="textSizeDisplay" min="20" max="180" step="4" value="72"
+                class="w-11 bg-zinc-900 border border-zinc-800 rounded px-1 py-0.5 text-[#f38020] text-right font-semibold focus:outline-none focus:border-[#f38020]">
+              <span class="text-zinc-500 text-[10px]">px</span>
+            </div>
           </div>
         </div>
 
@@ -432,37 +489,31 @@
           <textarea id="liveTextarea" rows="3" placeholder="Scrivi qui il messaggio per lo speaker / conduttore..."
             class="w-full bg-zinc-950 border border-zinc-800 rounded-md p-3 text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-[#f38020] text-sm leading-relaxed font-sans resize-y"></textarea>
 
-          <div class="flex flex-wrap gap-1.5 items-center">
-            <span class="text-[11px] font-mono text-zinc-500 mr-1">Preset:</span>
-            <button onclick="insertQuickPreset('🔴 SEI IN ONDA')"
-              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-red-950/40 border border-red-800/60 text-red-300 hover:bg-red-900/60 text-xs font-mono font-medium transition">
-              <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
-              ON AIR
-            </button>
-            <button onclick="insertQuickPreset('⏳ 1 MINUTO')"
-              class="px-2.5 py-1 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs font-mono transition">
-              1 MIN
-            </button>
-            <button onclick="insertQuickPreset('⏱ 30 SECONDI')"
-              class="px-2.5 py-1 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs font-mono transition">
-              30 SEC
-            </button>
-            <button onclick="insertQuickPreset('🎬 GUARDA CAMERA 1')"
-              class="px-2.5 py-1 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs font-mono transition">
-              CAM 1
-            </button>
-            <button onclick="insertQuickPreset('🎬 GUARDA CAMERA 2')"
-              class="px-2.5 py-1 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs font-mono transition">
-              CAM 2
-            </button>
-            <button onclick="insertQuickPreset('🤫 PAUSA COMMERCIALE')"
-              class="px-2.5 py-1 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs font-mono transition">
-              STANDBY
-            </button>
-            <button onclick="clearLiveText('left')"
-              class="ml-auto px-2.5 py-1 rounded bg-zinc-950 hover:bg-red-950/30 hover:border-red-900/50 text-zinc-400 hover:text-red-300 border border-zinc-800 text-xs font-mono transition">
-              Clear
-            </button>
+          <div id="textareaPresetsBar" class="flex flex-wrap gap-1.5 items-center">
+            <!-- Popolato dinamicamente da localStorage -->
+          </div>
+
+          <div id="textareaPresetEditor"
+            class="hidden p-2.5 rounded-md bg-zinc-950 border border-zinc-800 flex flex-col gap-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span id="textareaPresetEditorTitle" class="font-mono text-[11px] text-zinc-300 font-semibold">Nuovo
+                Preset Textarea</span>
+              <button type="button" onclick="closeTextareaPresetEditor()"
+                class="text-zinc-500 hover:text-zinc-300 text-xs font-mono">✕</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input type="text" id="tpEditLabel" placeholder="Etichetta (es. PAUSA)"
+                class="bg-zinc-900 border border-zinc-800 rounded px-2 py-1 text-xs text-zinc-100 focus:outline-none focus:border-[#f38020]">
+              <input type="text" id="tpEditText" placeholder="Testo inviato al monitor spia"
+                class="sm:col-span-2 bg-zinc-900 border border-zinc-800 rounded px-2 py-1 text-xs text-zinc-100 focus:outline-none focus:border-[#f38020]">
+            </div>
+            <div class="flex items-center justify-end gap-1.5">
+              <button type="button" onclick="closeTextareaPresetEditor()"
+                class="px-2.5 py-1 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 text-[11px]">Annulla</button>
+              <button type="button" onclick="saveTextareaPresetFromEditor()"
+                class="px-2.5 py-1 rounded bg-[#f38020] hover:bg-[#e07116] text-white font-medium text-[11px]">Salva
+                Preset</button>
+            </div>
           </div>
         </div>
       </div>
@@ -483,7 +534,11 @@
             <span class="text-zinc-500">Font:</span>
             <input type="range" id="textSizeSliderRight" min="20" max="180" step="4" value="72"
               class="w-28 accent-[#f38020] cursor-pointer">
-            <span id="textSizeDisplayRight" class="text-[#f38020] w-12 text-right font-semibold">72px</span>
+            <div class="flex items-center gap-0.5">
+              <input type="number" id="textSizeDisplayRight" min="20" max="180" step="4" value="72"
+                class="w-11 bg-zinc-900 border border-zinc-800 rounded px-1 py-0.5 text-[#f38020] text-right font-semibold focus:outline-none focus:border-[#f38020]">
+              <span class="text-zinc-500 text-[10px]">px</span>
+            </div>
           </div>
         </div>
 
@@ -520,11 +575,26 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-2 text-xs py-1">
-            <span class="text-zinc-500 font-mono text-[11px]">Velocità:</span>
+          <div class="flex items-center gap-2 text-xs py-0.5">
+            <span class="text-zinc-500 font-mono text-[11px] w-14 shrink-0">Velocità:</span>
             <input type="range" id="prompterSpeed" min="0.25" max="15" step="0.25" value="3"
               class="w-full accent-[#f38020] cursor-pointer">
-            <span id="speedDisplay" class="font-mono text-[#f38020] w-12 text-right font-semibold">3x</span>
+            <div class="flex items-center gap-0.5 shrink-0">
+              <input type="number" id="speedDisplay" min="0.25" max="15" step="0.25" value="3"
+                class="w-14 bg-zinc-950 border border-zinc-800 rounded px-1.5 py-0.5 font-mono text-[#f38020] text-right font-semibold focus:outline-none focus:border-[#f38020]">
+              <span class="text-zinc-500 font-mono text-[10px]">x</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 text-xs py-0.5">
+            <span class="text-zinc-500 font-mono text-[11px] w-14 shrink-0">Font:</span>
+            <input type="range" id="prompterSizeSlider" min="16" max="120" step="2" value="36"
+              class="w-full accent-[#f38020] cursor-pointer">
+            <div class="flex items-center gap-0.5 shrink-0">
+              <input type="number" id="prompterSizeDisplay" min="16" max="120" step="2" value="36"
+                class="w-14 bg-zinc-950 border border-zinc-800 rounded px-1.5 py-0.5 font-mono text-[#f38020] text-right font-semibold focus:outline-none focus:border-[#f38020]">
+              <span class="text-zinc-500 font-mono text-[10px]">px</span>
+            </div>
           </div>
 
           <div class="flex items-center gap-1 pb-1 flex-wrap text-[11px] font-mono">
@@ -545,18 +615,104 @@
 
           <textarea id="prompterTextarea" rows="4" placeholder="Inserisci il copione da far scorrere automaticamente..."
             class="w-full bg-zinc-950 border border-zinc-800 rounded-md p-2.5 text-xs text-zinc-200 focus:outline-none focus:border-[#f38020] resize-y leading-relaxed font-sans"></textarea>
+
+          <div class="pt-1.5 border-t border-zinc-800/70 flex flex-col gap-2">
+            <div id="prompterPresetsBar" class="flex flex-wrap items-center gap-1.5">
+              <!-- Popolato dinamicamente da localStorage -->
+            </div>
+
+            <div id="prompterPresetEditor"
+              class="hidden p-2.5 rounded-md bg-zinc-950 border border-zinc-800 flex flex-col gap-2 text-xs">
+              <div class="flex items-center justify-between">
+                <span id="prompterPresetEditorTitle" class="font-mono text-[11px] text-zinc-300 font-semibold">Nuovo
+                  Preset Gobbo</span>
+                <button type="button" onclick="closePrompterPresetEditor()"
+                  class="text-zinc-500 hover:text-zinc-300 text-xs font-mono">✕</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                <input type="text" id="gpEditName" placeholder="Nome preset (es. Intro)"
+                  class="sm:col-span-2 bg-zinc-900 border border-zinc-800 rounded px-2 py-1 text-xs text-zinc-100 focus:outline-none focus:border-[#f38020]">
+                <div class="flex items-center gap-1 bg-zinc-900 border border-zinc-800 rounded px-2 py-1">
+                  <span class="text-[10px] font-mono text-zinc-500">Vel:</span>
+                  <input type="number" id="gpEditSpeed" min="0.25" max="15" step="0.25" value="3"
+                    class="w-full bg-transparent text-xs font-mono text-[#f38020] text-right focus:outline-none">
+                  <span class="text-[10px] font-mono text-zinc-500">x</span>
+                </div>
+                <div class="flex items-center gap-1 bg-zinc-900 border border-zinc-800 rounded px-2 py-1">
+                  <span class="text-[10px] font-mono text-zinc-500">Font:</span>
+                  <input type="number" id="gpEditFontSize" min="16" max="120" step="2" value="36"
+                    class="w-full bg-transparent text-xs font-mono text-[#f38020] text-right focus:outline-none">
+                  <span class="text-[10px] font-mono text-zinc-500">px</span>
+                </div>
+              </div>
+              <textarea id="gpEditText" rows="3" placeholder="Testo del copione per questo preset..."
+                class="w-full bg-zinc-900 border border-zinc-800 rounded p-2 text-xs text-zinc-100 focus:outline-none focus:border-[#f38020] resize-y font-sans"></textarea>
+              <div class="flex items-center justify-end gap-1.5">
+                <button type="button" onclick="closePrompterPresetEditor()"
+                  class="px-2.5 py-1 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 text-[11px]">Annulla</button>
+                <button type="button" onclick="savePrompterPresetFromEditor()"
+                  class="px-2.5 py-1 rounded bg-[#f38020] hover:bg-[#e07116] text-white font-medium text-[11px]">Salva
+                  Preset</button>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="bg-zinc-900/60 border border-zinc-800/90 rounded-lg p-3.5 shadow-sm flex flex-col gap-2">
-          <div class="flex items-center justify-between pb-2 border-b border-zinc-800/70">
+          <div class="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-zinc-800/70">
             <div class="flex items-center gap-2">
               <i data-lucide="clipboard-list" class="w-3.5 h-3.5 text-zinc-400"></i>
               <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-200">Note Regia / Scaletta</h3>
             </div>
-            <span class="text-[10px] text-zinc-500 font-mono">LIVE FEED</span>
+            <div
+              class="flex items-center gap-2 bg-zinc-950 px-2 py-0.5 rounded-md border border-zinc-800 text-xs font-mono">
+              <span class="text-zinc-500 text-[11px]">Font:</span>
+              <input type="range" id="notesSizeSlider" min="14" max="96" step="2" value="24"
+                class="w-20 accent-[#f38020] cursor-pointer">
+              <div class="flex items-center gap-0.5">
+                <input type="number" id="notesSizeDisplay" min="14" max="96" step="2" value="24"
+                  class="w-11 bg-zinc-900 border border-zinc-800 rounded px-1 py-0.5 text-[#f38020] text-right font-semibold focus:outline-none focus:border-[#f38020]">
+                <span class="text-zinc-500 text-[10px]">px</span>
+              </div>
+            </div>
           </div>
           <textarea id="notesTextarea" rows="6" placeholder="Scaletta e promemoria di produzione..."
             class="w-full h-full bg-zinc-950 border border-zinc-800 rounded-md p-2.5 text-xs text-zinc-200 focus:outline-none focus:border-[#f38020] resize-y leading-relaxed font-sans"></textarea>
+
+          <div class="pt-1.5 border-t border-zinc-800/70 flex flex-col gap-2">
+            <div id="notesPresetsBar" class="flex flex-wrap items-center gap-1.5">
+              <!-- Popolato dinamicamente da localStorage -->
+            </div>
+
+            <div id="notesPresetEditor"
+              class="hidden p-2.5 rounded-md bg-zinc-950 border border-zinc-800 flex flex-col gap-2 text-xs">
+              <div class="flex items-center justify-between">
+                <span id="notesPresetEditorTitle" class="font-mono text-[11px] text-zinc-300 font-semibold">Nuova
+                  Scaletta</span>
+                <button type="button" onclick="closeNotesPresetEditor()"
+                  class="text-zinc-500 hover:text-zinc-300 text-xs font-mono">✕</button>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <input type="text" id="npEditName" placeholder="Nome scaletta (es. Puntata 1)"
+                  class="col-span-2 bg-zinc-900 border border-zinc-800 rounded px-2 py-1 text-xs text-zinc-100 focus:outline-none focus:border-[#f38020]">
+                <div class="flex items-center gap-1 bg-zinc-900 border border-zinc-800 rounded px-2 py-1">
+                  <span class="text-[10px] font-mono text-zinc-500">Font:</span>
+                  <input type="number" id="npEditFontSize" min="14" max="96" step="2" value="24"
+                    class="w-full bg-transparent text-xs font-mono text-[#f38020] text-right focus:outline-none">
+                  <span class="text-[10px] font-mono text-zinc-500">px</span>
+                </div>
+              </div>
+              <textarea id="npEditText" rows="3" placeholder="Testo della scaletta..."
+                class="w-full bg-zinc-900 border border-zinc-800 rounded p-2 text-xs text-zinc-100 focus:outline-none focus:border-[#f38020] resize-y font-sans"></textarea>
+              <div class="flex items-center justify-end gap-1.5">
+                <button type="button" onclick="closeNotesPresetEditor()"
+                  class="px-2.5 py-1 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 text-[11px]">Annulla</button>
+                <button type="button" onclick="saveNotesPresetFromEditor()"
+                  class="px-2.5 py-1 rounded bg-[#f38020] hover:bg-[#e07116] text-white font-medium text-[11px]">Salva
+                  Scaletta</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -642,6 +798,8 @@
         notes: false
       },
       columnMode: 'mirror-complete', // 'single', 'mirror-complete', 'mirror-separated'
+      mosaicLayout: 'auto', // 'auto', '2-horiz', '2-vert', '3-horiz', '3-vert', '2-top-1-bottom', '1-top-2-bottom', '1-left-2-right', '2-left-1-right', '4-mosaic', '3x2-mosaic'
+      moduleOrder: ['clock', 'textarea', 'prompter', 'webcam', 'notes'],
       themeLeft: {
         bg: '#000000',
         text: '#10b981'
@@ -655,6 +813,8 @@
       textSizeLeft: 72,
       textSizeRight: 72,
       clockSize: 96, // Nuova proprietà per la dimensione scalabile dell'orologio
+      prompterSize: 36, // Dimensione font Teleprompter
+      notesSize: 24,    // Dimensione font Scaletta / Note
       notesText: '1. Benvenuto & Titoli\n2. Ingresso Ospite\n3. Dibattito & Domande dal Pubblico',
       prompter: {
         text: 'Benvenuti alla trasmissione odierna. Ecco i dettagli della scaletta e le note di studio in continuo aggiornamento.',
@@ -685,7 +845,35 @@
       }
     }
 
-    // Trasmissione e persistenza (P2P via RTCDataChannel se aperto, fallback su WebSocket)
+    // Trasmissione e persistenza (P2P via RTCDataChannel se aperto, fallback su WebSocket throttled)
+    let wsSyncThrottleTimer = null;
+    let wsPendingSyncPayload = null;
+    let wsLastSyncSentAt = 0;
+    const WS_SYNC_THROTTLE_MS = 180;
+
+    function flushWsStateSync() {
+      if (wsSyncThrottleTimer) {
+        clearTimeout(wsSyncThrottleTimer);
+        wsSyncThrottleTimer = null;
+      }
+      if (wsPendingSyncPayload) {
+        const toSend = wsPendingSyncPayload;
+        wsPendingSyncPayload = null;
+        wsLastSyncSentAt = Date.now();
+        sendWsMessage(toSend);
+      }
+    }
+
+    function scheduleWsStateSync(payload) {
+      wsPendingSyncPayload = payload;
+      const elapsed = Date.now() - wsLastSyncSentAt;
+      if (elapsed >= WS_SYNC_THROTTLE_MS) {
+        flushWsStateSync();
+      } else if (!wsSyncThrottleTimer) {
+        wsSyncThrottleTimer = setTimeout(flushWsStateSync, WS_SYNC_THROTTLE_MS - elapsed);
+      }
+    }
+
     function persistAndBroadcast(syncPrompterPos = false) {
       try {
         localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(appState));
@@ -722,7 +910,7 @@
           });
 
           if (needsWsFallback) {
-            sendWsMessage(payload);
+            scheduleWsStateSync(payload);
           }
         }
       } catch (e) {
@@ -770,14 +958,105 @@
     // ----------------------------------------------------
     // RENDERING DEL MONITOR SPIA (SINGOLA O DUE COLONNE CLONATE)
     // ----------------------------------------------------
+    const MODULE_LABELS = {
+      clock: 'Orologio',
+      textarea: 'Textarea',
+      prompter: 'Gobbo',
+      webcam: 'OBS / Video',
+      notes: 'Scaletta'
+    };
+
+    const MOSAIC_LAYOUTS = {
+      'auto': {
+        label: 'Verticale',
+        containerStyle: 'display: flex; flex-direction: column; gap: 0.75rem;',
+        cells: [],
+        svg: '<rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/>'
+      },
+      '2-horiz': {
+        label: '2 Orizz.',
+        containerStyle: 'display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 0.75rem;',
+        cells: ['grid-column: 1; grid-row: 1;', 'grid-column: 2; grid-row: 1;'],
+        svg: '<rect x="2" y="3" width="9" height="18" rx="1.5"/><rect x="13" y="3" width="9" height="18" rx="1.5"/>'
+      },
+      '2-vert': {
+        label: '2 Vert.',
+        containerStyle: 'display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 0.75rem;',
+        cells: ['grid-column: 1; grid-row: 1;', 'grid-column: 1; grid-row: 2;'],
+        svg: '<rect x="3" y="2" width="18" height="9" rx="1.5"/><rect x="3" y="13" width="18" height="9" rx="1.5"/>'
+      },
+      '3-horiz': {
+        label: '3 Orizz.',
+        containerStyle: 'display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 0.75rem;',
+        cells: ['grid-column: 1; grid-row: 1;', 'grid-column: 2; grid-row: 1;', 'grid-column: 3; grid-row: 1;'],
+        svg: '<rect x="2" y="3" width="5.5" height="18" rx="1"/><rect x="9.25" y="3" width="5.5" height="18" rx="1"/><rect x="16.5" y="3" width="5.5" height="18" rx="1"/>'
+      },
+      '3-vert': {
+        label: '3 Vert.',
+        containerStyle: 'display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 0.75rem;',
+        cells: ['grid-column: 1; grid-row: 1;', 'grid-column: 1; grid-row: 2;', 'grid-column: 1; grid-row: 3;'],
+        svg: '<rect x="3" y="2" width="18" height="5.5" rx="1"/><rect x="3" y="9.25" width="18" height="5.5" rx="1"/><rect x="3" y="16.5" width="18" height="5.5" rx="1"/>'
+      },
+      '2-top-1-bottom': {
+        label: '2 + 1 (2x)',
+        containerStyle: 'display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 0.75rem;',
+        cells: ['grid-column: 1; grid-row: 1;', 'grid-column: 2; grid-row: 1;', 'grid-column: 1 / span 2; grid-row: 2;'],
+        svg: '<rect x="2" y="2" width="9" height="9" rx="1.5"/><rect x="13" y="2" width="9" height="9" rx="1.5"/><rect x="2" y="13" width="20" height="9" rx="1.5"/>'
+      },
+      '1-top-2-bottom': {
+        label: '1 (2x) + 2',
+        containerStyle: 'display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 0.75rem;',
+        cells: ['grid-column: 1 / span 2; grid-row: 1;', 'grid-column: 1; grid-row: 2;', 'grid-column: 2; grid-row: 2;'],
+        svg: '<rect x="2" y="2" width="20" height="9" rx="1.5"/><rect x="2" y="13" width="9" height="9" rx="1.5"/><rect x="13" y="13" width="9" height="9" rx="1.5"/>'
+      },
+      '1-left-2-right': {
+        label: '1 SX (2x) + 2',
+        containerStyle: 'display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 0.75rem;',
+        cells: ['grid-column: 1; grid-row: 1 / span 2;', 'grid-column: 2; grid-row: 1;', 'grid-column: 2; grid-row: 2;'],
+        svg: '<rect x="2" y="2" width="9" height="20" rx="1.5"/><rect x="13" y="2" width="9" height="9" rx="1.5"/><rect x="13" y="13" width="9" height="9" rx="1.5"/>'
+      },
+      '2-left-1-right': {
+        label: '2 + 1 DX (2x)',
+        containerStyle: 'display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 0.75rem;',
+        cells: ['grid-column: 1; grid-row: 1;', 'grid-column: 1; grid-row: 2;', 'grid-column: 2; grid-row: 1 / span 2;'],
+        svg: '<rect x="2" y="2" width="9" height="9" rx="1.5"/><rect x="2" y="13" width="9" height="9" rx="1.5"/><rect x="13" y="2" width="9" height="20" rx="1.5"/>'
+      },
+      '4-mosaic': {
+        label: 'Mosaico 4',
+        containerStyle: 'display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 0.75rem;',
+        cells: ['grid-column: 1; grid-row: 1;', 'grid-column: 2; grid-row: 1;', 'grid-column: 1; grid-row: 2;', 'grid-column: 2; grid-row: 2;'],
+        svg: '<rect x="2" y="2" width="9" height="9" rx="1.5"/><rect x="13" y="2" width="9" height="9" rx="1.5"/><rect x="2" y="13" width="9" height="9" rx="1.5"/><rect x="13" y="13" width="9" height="9" rx="1.5"/>'
+      },
+      '3x2-mosaic': {
+        label: 'Mosaico 6',
+        containerStyle: 'display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 0.75rem;',
+        cells: [
+          'grid-column: 1; grid-row: 1;', 'grid-column: 2; grid-row: 1;', 'grid-column: 3; grid-row: 1;',
+          'grid-column: 1; grid-row: 2;', 'grid-column: 2; grid-row: 2;', 'grid-column: 3; grid-row: 2;'
+        ],
+        svg: '<rect x="2" y="3" width="5.5" height="8" rx="1"/><rect x="9.25" y="3" width="5.5" height="8" rx="1"/><rect x="16.5" y="3" width="5.5" height="8" rx="1"/><rect x="2" y="13" width="5.5" height="8" rx="1"/><rect x="9.25" y="13" width="5.5" height="8" rx="1"/><rect x="16.5" y="13" width="5.5" height="8" rx="1"/>'
+      }
+    };
+
+    function getOrderedActiveMods() {
+      const defaultOrder = ['clock', 'textarea', 'prompter', 'webcam', 'notes'];
+      const order = Array.isArray(appState.moduleOrder) ? appState.moduleOrder : defaultOrder;
+      const ordered = order.filter(k => appState.modules[k]);
+      Object.keys(appState.modules).forEach(k => {
+        if (appState.modules[k] && !ordered.includes(k)) ordered.push(k);
+      });
+      return ordered;
+    }
+
     function getLayoutSignature(activeMods, columnMode, isPreview) {
-      return `${columnMode}::${activeMods.join(',')}::${isPreview ? 'p' : 'f'}`;
+      const mLayout = appState.mosaicLayout || 'auto';
+      return `${columnMode}::${mLayout}::${activeMods.join(',')}::${isPreview ? 'p' : 'f'}`;
     }
 
     function renderDisplay(targetElement, isPreview = false) {
       if (!targetElement) return;
 
-      const activeMods = Object.keys(appState.modules).filter(k => appState.modules[k]);
+      const activeMods = getOrderedActiveMods();
 
       if (activeMods.length === 0) {
         targetElement.dataset.layoutSig = 'empty';
@@ -787,8 +1066,7 @@
         targetElement.innerHTML = `
           <div class="flex flex-col items-center justify-center opacity-60">
             <i data-lucide="monitor-off" class="w-16 h-16 mb-4"></i>
-            <h2 class="text-xl font-bold uppercase tracking-wider">Nessun Modulo Attivo</h2>
-            <p class="text-sm mt-1">Abilita almeno un modulo dalla console di regia.</p>
+            <h2 class="text-xl font-bold uppercase tracking-wider">Nessuna Sorgente Attiva</h2>
           </div>
         `;
         initIcons();
@@ -902,8 +1180,11 @@
       });
 
       // 5. Teleprompter
+      const rawPrompterSize = appState.prompterSize || 36;
+      const computedPrompterSize = isPreview ? Math.max(12, Math.round(rawPrompterSize * 0.35)) : rawPrompterSize;
       const prompterHTML = escapeHTML(appState.prompter.text).replace(/\n/g, '<br>') || '<span class="opacity-30 italic">Nessun copione inserito</span>';
       targetElement.querySelectorAll('.prompter-text').forEach(el => {
+        el.style.fontSize = `${computedPrompterSize}px`;
         el.innerHTML = prompterHTML;
       });
       targetElement.querySelectorAll('.prompter-status-badge').forEach(el => {
@@ -911,8 +1192,11 @@
       });
 
       // 6. Note
+      const rawNotesSize = appState.notesSize || 24;
+      const computedNotesSize = isPreview ? Math.max(11, Math.round(rawNotesSize * 0.35)) : rawNotesSize;
       const notesHTML = escapeHTML(appState.notesText) || '<span class="opacity-30 italic">Nessuna scaletta inserita</span>';
       targetElement.querySelectorAll('.notes-content').forEach(el => {
+        el.style.fontSize = `${computedNotesSize}px`;
         el.innerHTML = notesHTML;
       });
 
@@ -927,22 +1211,27 @@
       const rawFontSize = side === 'right' ? appState.textSizeRight : appState.textSizeLeft;
       const computedFontSize = isPreview ? Math.max(14, Math.round(rawFontSize * 0.35)) : rawFontSize;
 
-      // Calcolo font size orologio per anteprima e schermo pieno
+      // Calcolo font size orologio, prompter e note per anteprima e schermo pieno
       const rawClockSize = appState.clockSize || 96;
       const computedClockSize = isPreview ? Math.max(16, Math.round(rawClockSize * 0.35)) : rawClockSize;
 
-      // Dimensioni proporzionate per prompter e note in anteprima
-      const prompterFontClass = isSingleMod
-        ? (isPreview ? 'text-lg leading-snug' : 'text-3xl md:text-5xl leading-relaxed')
-        : (isPreview ? 'text-xs leading-snug' : 'text-xl md:text-2xl leading-relaxed');
+      const rawPrompterSize = appState.prompterSize || 36;
+      const computedPrompterSize = isPreview ? Math.max(12, Math.round(rawPrompterSize * 0.35)) : rawPrompterSize;
 
-      const notesFontClass = isSingleMod
-        ? (isPreview ? 'text-sm' : 'text-2xl')
-        : (isPreview ? 'text-[11px]' : 'text-sm md:text-base');
+      const rawNotesSize = appState.notesSize || 24;
+      const computedNotesSize = isPreview ? Math.max(11, Math.round(rawNotesSize * 0.35)) : rawNotesSize;
 
-      let html = `<div class="w-full h-full flex flex-col gap-3 overflow-hidden">`;
+      const layoutId = appState.mosaicLayout || 'auto';
+      const layoutCfg = MOSAIC_LAYOUTS[layoutId] || MOSAIC_LAYOUTS['auto'];
+      const isGrid = layoutId !== 'auto';
 
-      activeMods.forEach(mod => {
+      let html = `<div class="w-full h-full overflow-hidden" style="${layoutCfg.containerStyle}">`;
+
+      activeMods.forEach((mod, idx) => {
+        const cellStyle = isGrid ? (layoutCfg.cells[idx] || '') : '';
+        const cellWrapStart = isGrid ? `<div class="min-w-0 min-h-0 flex flex-col" style="${cellStyle}">` : '';
+        const cellWrapEnd = isGrid ? `</div>` : '';
+        html += cellWrapStart;
         switch (mod) {
           case 'clock':
             const { timeStr, dateStr } = getFormattedDateTime();
@@ -982,7 +1271,7 @@
                   <span class="prompter-status-badge text-[10px] font-mono">${appState.prompter.isPlaying ? '▶ IN SCORRIMENTO' : '⏸ PAUSA'}</span>
                 </div>
                 <div class="prompter-scroller flex-1 overflow-y-auto no-scrollbar">
-                  <div class="prompter-text font-serif ${prompterFontClass} py-4 px-2 font-medium">
+                  <div class="prompter-text font-serif leading-relaxed py-4 px-2 font-medium" style="font-size: ${computedPrompterSize}px;">
                     ${escapeHTML(appState.prompter.text).replace(/\n/g, '<br>') || '<span class="opacity-30 italic">Nessun copione inserito</span>'}
                   </div>
                 </div>
@@ -995,7 +1284,7 @@
               <div class="module-container flex-1 w-full rounded-2xl border border-white/10 flex flex-col relative overflow-hidden bg-black shadow-inner">
                 <div class="absolute top-2 left-2 z-10 px-2 py-0.5 rounded bg-black/60 border border-white/10 text-[10px] font-mono tracking-wider flex items-center gap-1.5 backdrop-blur text-white">
                   <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-                  <span>OBS FEED</span>
+                  <span>Video</span>
                 </div>
                 <video class="stage-video-element w-full h-full object-contain bg-black" autoplay playsinline muted></video>
               </div>
@@ -1009,13 +1298,14 @@
                   <i data-lucide="clipboard-list" class="w-4 h-4"></i>
                   <span class="text-xs font-bold uppercase tracking-wider">Scaletta / Note</span>
                 </div>
-                <div class="notes-content whitespace-pre-wrap font-sans ${notesFontClass} leading-relaxed opacity-95">
+                <div class="notes-content whitespace-pre-wrap font-sans leading-relaxed opacity-95" style="font-size: ${computedNotesSize}px;">
                   ${escapeHTML(appState.notesText) || '<span class="opacity-30 italic">Nessuna scaletta inserita</span>'}
                 </div>
               </div>
             `;
             break;
         }
+        html += cellWrapEnd;
       });
 
       html += `</div>`;
@@ -1034,7 +1324,7 @@
     }
 
     // ----------------------------------------------------
-    // WEBCAM & OBS VIRTUAL CAM FEED
+    // VIDEO FEED
     // ----------------------------------------------------
     async function startCamera(deviceId) {
       try {
@@ -1058,7 +1348,7 @@
           });
         }
       } catch (err) {
-        console.warn('Errore webcam/OBS:', err);
+        console.warn('Errore acquisizione video:', err);
       }
     }
 
@@ -1158,6 +1448,7 @@
         const dc = pc.createDataChannel('regia-sync', { ordered: true });
         dc.onopen = () => {
           rtcDataChannels.set(targetId, dc);
+          renderLanDevicesList();
           try {
             dc.send(JSON.stringify({
               type: 'SYNC_STATE',
@@ -1170,6 +1461,7 @@
         dc.onclose = () => {
           if (rtcDataChannels.get(targetId) === dc) {
             rtcDataChannels.delete(targetId);
+            renderLanDevicesList();
           }
         };
 
@@ -1276,7 +1568,7 @@
         const select = document.getElementById('cameraDeviceSelect');
         if (!select) return;
 
-        select.innerHTML = '<option value="">-- Seleziona Telecamera / OBS Virtual Camera --</option>';
+        select.innerHTML = '<option value="">-- Seleziona Sorgente --</option>';
         const videoInputs = devices.filter(d => d.kind === 'videoinput');
         videoInputs.forEach((dev, idx) => {
           const opt = document.createElement('option');
@@ -1442,8 +1734,709 @@
     initAntiSleepProtection();
 
     // ----------------------------------------------------
-    // GESTIONE UI REGIA
+    // GESTIONE UI REGIA & PRESET LOCALSTORAGE
     // ----------------------------------------------------
+    const TEXTAREA_PRESETS_KEY = 'stage_monitor_textarea_presets_v1';
+    const PROMPTER_PRESETS_KEY = 'stage_monitor_prompter_presets_v1';
+    const NOTES_PRESETS_KEY = 'stage_monitor_notes_presets_v1';
+
+    const DEFAULT_TEXTAREA_PRESETS = [
+      { id: 'tp-onair', label: 'ON AIR', text: '🔴 SEI IN ONDA', variant: 'danger' },
+      { id: 'tp-1min', label: '1 MIN', text: '⏳ 1 MINUTO' },
+      { id: 'tp-30sec', label: '30 SEC', text: '⏱ 30 SECONDI' },
+      { id: 'tp-cam1', label: 'CAM 1', text: '🎬 GUARDA CAMERA 1' },
+      { id: 'tp-cam2', label: 'CAM 2', text: '🎬 GUARDA CAMERA 2' },
+      { id: 'tp-standby', label: 'STANDBY', text: '🤫 PAUSA COMMERCIALE' }
+    ];
+
+    let textareaPresetsEditMode = false;
+    let editingTextareaPresetId = null;
+    let prompterPresetsEditMode = false;
+    let editingPrompterPresetId = null;
+    let notesPresetsEditMode = false;
+    let editingNotesPresetId = null;
+
+    function loadStoredPresets(storageKey, fallbackList) {
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) { }
+      return fallbackList.map(item => ({ ...item }));
+    }
+
+    function saveStoredPresets(storageKey, list) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(list));
+      } catch (e) {
+        console.warn('Errore salvataggio preset:', e);
+      }
+    }
+
+    let textareaPresets = loadStoredPresets(TEXTAREA_PRESETS_KEY, DEFAULT_TEXTAREA_PRESETS);
+    let prompterPresets = loadStoredPresets(PROMPTER_PRESETS_KEY, []);
+    let notesPresets = loadStoredPresets(NOTES_PRESETS_KEY, []);
+
+    function renderTextareaPresets() {
+      const bar = document.getElementById('textareaPresetsBar');
+      if (!bar) return;
+
+      const pillsHtml = textareaPresets.map(p => {
+        const pid = escapeHTML(p.id);
+        const label = escapeHTML(p.label);
+        const isDanger = p.variant === 'danger';
+        const pillCls = isDanger
+          ? 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-red-950/40 border border-red-800/60 text-red-300 hover:bg-red-900/60 text-xs font-mono font-medium transition'
+          : 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs font-mono transition';
+        const dotHtml = isDanger ? '<span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>' : '';
+
+        if (textareaPresetsEditMode) {
+          return `
+            <div class="inline-flex items-center rounded border border-zinc-700 bg-zinc-950 overflow-hidden text-xs font-mono">
+              <button type="button" onclick="applyTextareaPresetById('${pid}')" class="px-2 py-1 text-zinc-200 hover:bg-zinc-800 transition">${label}</button>
+              <button type="button" onclick="openTextareaPresetEditor('${pid}')" title="Modifica preset"
+                class="px-1.5 py-1 text-amber-400 hover:bg-zinc-800 border-l border-zinc-800 transition">✎</button>
+              <button type="button" onclick="deleteTextareaPreset('${pid}')" title="Elimina preset"
+                class="px-1.5 py-1 text-rose-400 hover:bg-rose-950/60 border-l border-zinc-800 transition">✕</button>
+            </div>
+          `;
+        }
+        return `<button type="button" onclick="applyTextareaPresetById('${pid}')" class="${pillCls}">${dotHtml}${label}</button>`;
+      }).join('');
+
+      const resetBtn = textareaPresetsEditMode
+        ? `<button type="button" onclick="resetTextareaPresetsDefault()"
+            class="px-2 py-1 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-zinc-200 text-[11px] font-mono transition">Ripristina</button>`
+        : '';
+
+      bar.innerHTML = `
+        <span class="text-[11px] font-mono text-zinc-500 mr-1">Preset:</span>
+        ${pillsHtml}
+        <button type="button" onclick="openTextareaPresetEditor(null)"
+          class="px-2 py-1 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-[#f38020] text-[11px] font-mono transition">+ Salva</button>
+        <button type="button" onclick="toggleTextareaPresetsEditMode()"
+          class="px-2 py-1 rounded ${textareaPresetsEditMode ? 'bg-zinc-800 border-zinc-600 text-zinc-100' : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-zinc-200'} border text-[11px] font-mono transition">
+          ${textareaPresetsEditMode ? 'Fine' : 'Modifica'}
+        </button>
+        ${resetBtn}
+        <button type="button" onclick="clearLiveText('left')"
+          class="ml-auto px-2.5 py-1 rounded bg-zinc-950 hover:bg-red-950/30 hover:border-red-900/50 text-zinc-400 hover:text-red-300 border border-zinc-800 text-xs font-mono transition">
+          Clear
+        </button>
+      `;
+    }
+
+    window.applyTextareaPresetById = function (id) {
+      const preset = textareaPresets.find(p => p.id === id);
+      if (preset) insertQuickPreset(preset.text);
+    };
+
+    window.toggleTextareaPresetsEditMode = function () {
+      textareaPresetsEditMode = !textareaPresetsEditMode;
+      if (!textareaPresetsEditMode) closeTextareaPresetEditor();
+      renderTextareaPresets();
+    };
+
+    window.openTextareaPresetEditor = function (id) {
+      const editor = document.getElementById('textareaPresetEditor');
+      const titleEl = document.getElementById('textareaPresetEditorTitle');
+      const labelEl = document.getElementById('tpEditLabel');
+      const textEl = document.getElementById('tpEditText');
+      if (!editor || !labelEl || !textEl) return;
+
+      editingTextareaPresetId = id;
+      if (id) {
+        const existing = textareaPresets.find(p => p.id === id);
+        if (!existing) return;
+        if (titleEl) titleEl.textContent = 'Modifica Preset Textarea';
+        labelEl.value = existing.label;
+        textEl.value = existing.text;
+      } else {
+        if (titleEl) titleEl.textContent = 'Salva Nuovo Preset Textarea';
+        const currentText = (appState.liveTextLeft || '').trim();
+        labelEl.value = currentText ? currentText.slice(0, 14).toUpperCase() : '';
+        textEl.value = currentText;
+      }
+      editor.classList.remove('hidden');
+      labelEl.focus();
+    };
+
+    window.closeTextareaPresetEditor = function () {
+      const editor = document.getElementById('textareaPresetEditor');
+      if (editor) editor.classList.add('hidden');
+      editingTextareaPresetId = null;
+    };
+
+    window.saveTextareaPresetFromEditor = function () {
+      const labelEl = document.getElementById('tpEditLabel');
+      const textEl = document.getElementById('tpEditText');
+      if (!labelEl || !textEl) return;
+
+      const label = labelEl.value.trim();
+      const text = textEl.value;
+      if (!label || !text.trim()) return;
+
+      if (editingTextareaPresetId) {
+        const idx = textareaPresets.findIndex(p => p.id === editingTextareaPresetId);
+        if (idx !== -1) {
+          textareaPresets[idx] = { ...textareaPresets[idx], label, text };
+        }
+      } else {
+        textareaPresets.push({
+          id: 'tp-' + Date.now().toString(36),
+          label,
+          text
+        });
+      }
+      saveStoredPresets(TEXTAREA_PRESETS_KEY, textareaPresets);
+      closeTextareaPresetEditor();
+      renderTextareaPresets();
+    };
+
+    window.deleteTextareaPreset = function (id) {
+      textareaPresets = textareaPresets.filter(p => p.id !== id);
+      saveStoredPresets(TEXTAREA_PRESETS_KEY, textareaPresets);
+      if (editingTextareaPresetId === id) closeTextareaPresetEditor();
+      renderTextareaPresets();
+    };
+
+    window.resetTextareaPresetsDefault = function () {
+      textareaPresets = DEFAULT_TEXTAREA_PRESETS.map(p => ({ ...p }));
+      saveStoredPresets(TEXTAREA_PRESETS_KEY, textareaPresets);
+      closeTextareaPresetEditor();
+      renderTextareaPresets();
+    };
+
+    function renderPrompterPresets() {
+      const bar = document.getElementById('prompterPresetsBar');
+      if (!bar) return;
+
+      const pillsHtml = prompterPresets.length > 0
+        ? prompterPresets.map(p => {
+          const pid = escapeHTML(p.id);
+          const name = escapeHTML(p.name);
+          const spd = escapeHTML(p.speed);
+          const fsz = escapeHTML(p.fontSize || 36);
+          if (prompterPresetsEditMode) {
+            return `
+              <div class="inline-flex items-center rounded border border-zinc-700 bg-zinc-950 overflow-hidden text-[11px] font-mono">
+                <button type="button" onclick="applyPrompterPresetById('${pid}')" class="px-2 py-0.5 text-zinc-200 hover:bg-zinc-800 transition">${name} <span class="text-[#f38020]">${spd}x · ${fsz}px</span></button>
+                <button type="button" onclick="openPrompterPresetEditor('${pid}')" title="Modifica preset"
+                  class="px-1.5 py-0.5 text-amber-400 hover:bg-zinc-800 border-l border-zinc-800 transition">✎</button>
+                <button type="button" onclick="deletePrompterPreset('${pid}')" title="Elimina preset"
+                  class="px-1.5 py-0.5 text-rose-400 hover:bg-rose-950/60 border-l border-zinc-800 transition">✕</button>
+              </div>
+            `;
+          }
+          return `
+            <button type="button" onclick="applyPrompterPresetById('${pid}')"
+              class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-[11px] font-mono transition">
+              <span>${name}</span>
+              <span class="text-[#f38020]">${spd}x · ${fsz}px</span>
+            </button>
+          `;
+        }).join('')
+        : '<span class="text-[10px] text-zinc-500 font-mono">Nessun copione salvato</span>';
+
+      bar.innerHTML = `
+        <span class="text-[10px] font-mono text-zinc-500">Copioni:</span>
+        ${pillsHtml}
+        <button type="button" onclick="openPrompterPresetEditor(null)"
+          class="ml-auto px-2 py-0.5 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-[#f38020] text-[10px] font-mono transition">+ Salva</button>
+        ${prompterPresets.length > 0 ? `
+          <button type="button" onclick="togglePrompterPresetsEditMode()"
+            class="px-2 py-0.5 rounded ${prompterPresetsEditMode ? 'bg-zinc-800 border-zinc-600 text-zinc-100' : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-zinc-200'} border text-[10px] font-mono transition">
+            ${prompterPresetsEditMode ? 'Fine' : 'Modifica'}
+          </button>
+        ` : ''}
+      `;
+    }
+
+    window.applyPrompterPresetById = function (id) {
+      const preset = prompterPresets.find(p => p.id === id);
+      if (!preset) return;
+      appState.prompter.text = preset.text || '';
+      appState.prompter.speed = Math.min(15, Math.max(0.25, parseFloat(preset.speed) || 3));
+      if (preset.fontSize) {
+        appState.prompterSize = Math.min(120, Math.max(16, parseInt(preset.fontSize, 10) || 36));
+      }
+      appState.prompter.scrollPos = 0;
+      document.querySelectorAll('.prompter-scroller').forEach(el => el.scrollTop = 0);
+      syncControlRoomInputs();
+      persistAndBroadcast(true);
+      refreshPreview();
+    };
+
+    window.togglePrompterPresetsEditMode = function () {
+      prompterPresetsEditMode = !prompterPresetsEditMode;
+      if (!prompterPresetsEditMode) closePrompterPresetEditor();
+      renderPrompterPresets();
+    };
+
+    window.openPrompterPresetEditor = function (id) {
+      const editor = document.getElementById('prompterPresetEditor');
+      const titleEl = document.getElementById('prompterPresetEditorTitle');
+      const nameEl = document.getElementById('gpEditName');
+      const speedEl = document.getElementById('gpEditSpeed');
+      const fontEl = document.getElementById('gpEditFontSize');
+      const textEl = document.getElementById('gpEditText');
+      if (!editor || !nameEl || !speedEl || !fontEl || !textEl) return;
+
+      editingPrompterPresetId = id;
+      if (id) {
+        const existing = prompterPresets.find(p => p.id === id);
+        if (!existing) return;
+        if (titleEl) titleEl.textContent = 'Modifica Preset Gobbo';
+        nameEl.value = existing.name;
+        speedEl.value = existing.speed;
+        fontEl.value = existing.fontSize || 36;
+        textEl.value = existing.text;
+      } else {
+        if (titleEl) titleEl.textContent = 'Salva Copione, Velocità & Font';
+        nameEl.value = 'Copione ' + (prompterPresets.length + 1);
+        speedEl.value = appState.prompter.speed || 3;
+        fontEl.value = appState.prompterSize || 36;
+        textEl.value = appState.prompter.text || '';
+      }
+      editor.classList.remove('hidden');
+      nameEl.focus();
+    };
+
+    window.closePrompterPresetEditor = function () {
+      const editor = document.getElementById('prompterPresetEditor');
+      if (editor) editor.classList.add('hidden');
+      editingPrompterPresetId = null;
+    };
+
+    window.savePrompterPresetFromEditor = function () {
+      const nameEl = document.getElementById('gpEditName');
+      const speedEl = document.getElementById('gpEditSpeed');
+      const fontEl = document.getElementById('gpEditFontSize');
+      const textEl = document.getElementById('gpEditText');
+      if (!nameEl || !speedEl || !fontEl || !textEl) return;
+
+      const name = nameEl.value.trim();
+      const speed = Math.min(15, Math.max(0.25, parseFloat(speedEl.value) || 3));
+      const fontSize = Math.min(120, Math.max(16, parseInt(fontEl.value, 10) || 36));
+      const text = textEl.value;
+      if (!name) return;
+
+      if (editingPrompterPresetId) {
+        const idx = prompterPresets.findIndex(p => p.id === editingPrompterPresetId);
+        if (idx !== -1) {
+          prompterPresets[idx] = { ...prompterPresets[idx], name, speed, fontSize, text };
+        }
+      } else {
+        prompterPresets.push({
+          id: 'gp-' + Date.now().toString(36),
+          name,
+          speed,
+          fontSize,
+          text
+        });
+      }
+      saveStoredPresets(PROMPTER_PRESETS_KEY, prompterPresets);
+      closePrompterPresetEditor();
+      renderPrompterPresets();
+    };
+
+    window.deletePrompterPreset = function (id) {
+      prompterPresets = prompterPresets.filter(p => p.id !== id);
+      saveStoredPresets(PROMPTER_PRESETS_KEY, prompterPresets);
+      if (editingPrompterPresetId === id) closePrompterPresetEditor();
+      if (prompterPresets.length === 0) prompterPresetsEditMode = false;
+      renderPrompterPresets();
+    };
+
+    function renderNotesPresets() {
+      const bar = document.getElementById('notesPresetsBar');
+      if (!bar) return;
+
+      const pillsHtml = notesPresets.length > 0
+        ? notesPresets.map(p => {
+          const pid = escapeHTML(p.id);
+          const name = escapeHTML(p.name);
+          const fsz = escapeHTML(p.fontSize || 24);
+          if (notesPresetsEditMode) {
+            return `
+              <div class="inline-flex items-center rounded border border-zinc-700 bg-zinc-950 overflow-hidden text-[11px] font-mono">
+                <button type="button" onclick="applyNotesPresetById('${pid}')" class="px-2 py-0.5 text-zinc-200 hover:bg-zinc-800 transition">${name} <span class="text-[#f38020]">${fsz}px</span></button>
+                <button type="button" onclick="openNotesPresetEditor('${pid}')" title="Modifica scaletta"
+                  class="px-1.5 py-0.5 text-amber-400 hover:bg-zinc-800 border-l border-zinc-800 transition">✎</button>
+                <button type="button" onclick="deleteNotesPreset('${pid}')" title="Elimina scaletta"
+                  class="px-1.5 py-0.5 text-rose-400 hover:bg-rose-950/60 border-l border-zinc-800 transition">✕</button>
+              </div>
+            `;
+          }
+          return `
+            <button type="button" onclick="applyNotesPresetById('${pid}')"
+              class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-[11px] font-mono transition">
+              <span>${name}</span>
+              <span class="text-[#f38020]">${fsz}px</span>
+            </button>
+          `;
+        }).join('')
+        : '<span class="text-[10px] text-zinc-500 font-mono">Nessuna scaletta salvata</span>';
+
+      bar.innerHTML = `
+        <span class="text-[10px] font-mono text-zinc-500">Scalette:</span>
+        ${pillsHtml}
+        <button type="button" onclick="openNotesPresetEditor(null)"
+          class="ml-auto px-2 py-0.5 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-[#f38020] text-[10px] font-mono transition">+ Salva</button>
+        ${notesPresets.length > 0 ? `
+          <button type="button" onclick="toggleNotesPresetsEditMode()"
+            class="px-2 py-0.5 rounded ${notesPresetsEditMode ? 'bg-zinc-800 border-zinc-600 text-zinc-100' : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-zinc-200'} border text-[10px] font-mono transition">
+            ${notesPresetsEditMode ? 'Fine' : 'Modifica'}
+          </button>
+        ` : ''}
+      `;
+    }
+
+    window.applyNotesPresetById = function (id) {
+      const preset = notesPresets.find(p => p.id === id);
+      if (!preset) return;
+      appState.notesText = preset.text || '';
+      appState.notesSize = Math.min(96, Math.max(14, parseInt(preset.fontSize, 10) || 24));
+      syncControlRoomInputs();
+      renderMosaicCellOrderList();
+      persistAndBroadcast();
+      refreshPreview();
+    };
+
+    window.toggleNotesPresetsEditMode = function () {
+      notesPresetsEditMode = !notesPresetsEditMode;
+      if (!notesPresetsEditMode) closeNotesPresetEditor();
+      renderNotesPresets();
+    };
+
+    window.openNotesPresetEditor = function (id) {
+      const editor = document.getElementById('notesPresetEditor');
+      const titleEl = document.getElementById('notesPresetEditorTitle');
+      const nameEl = document.getElementById('npEditName');
+      const fontEl = document.getElementById('npEditFontSize');
+      const textEl = document.getElementById('npEditText');
+      if (!editor || !nameEl || !fontEl || !textEl) return;
+
+      editingNotesPresetId = id;
+      if (id) {
+        const existing = notesPresets.find(p => p.id === id);
+        if (!existing) return;
+        if (titleEl) titleEl.textContent = 'Modifica Scaletta';
+        nameEl.value = existing.name;
+        fontEl.value = existing.fontSize || 24;
+        textEl.value = existing.text;
+      } else {
+        if (titleEl) titleEl.textContent = 'Salva Scaletta & Font';
+        nameEl.value = 'Scaletta ' + (notesPresets.length + 1);
+        fontEl.value = appState.notesSize || 24;
+        textEl.value = appState.notesText || '';
+      }
+      editor.classList.remove('hidden');
+      nameEl.focus();
+    };
+
+    window.closeNotesPresetEditor = function () {
+      const editor = document.getElementById('notesPresetEditor');
+      if (editor) editor.classList.add('hidden');
+      editingNotesPresetId = null;
+    };
+
+    window.saveNotesPresetFromEditor = function () {
+      const nameEl = document.getElementById('npEditName');
+      const fontEl = document.getElementById('npEditFontSize');
+      const textEl = document.getElementById('npEditText');
+      if (!nameEl || !fontEl || !textEl) return;
+
+      const name = nameEl.value.trim();
+      const fontSize = Math.min(96, Math.max(14, parseInt(fontEl.value, 10) || 24));
+      const text = textEl.value;
+      if (!name) return;
+
+      if (editingNotesPresetId) {
+        const idx = notesPresets.findIndex(p => p.id === editingNotesPresetId);
+        if (idx !== -1) {
+          notesPresets[idx] = { ...notesPresets[idx], name, fontSize, text };
+        }
+      } else {
+        notesPresets.push({
+          id: 'np-' + Date.now().toString(36),
+          name,
+          fontSize,
+          text
+        });
+      }
+      saveStoredPresets(NOTES_PRESETS_KEY, notesPresets);
+      closeNotesPresetEditor();
+      renderNotesPresets();
+    };
+
+    window.deleteNotesPreset = function (id) {
+      notesPresets = notesPresets.filter(p => p.id !== id);
+      saveStoredPresets(NOTES_PRESETS_KEY, notesPresets);
+      if (editingNotesPresetId === id) closeNotesPresetEditor();
+      if (notesPresets.length === 0) notesPresetsEditMode = false;
+      renderNotesPresets();
+    };
+
+    // ----------------------------------------------------
+    // MOSAICO CELLE & CONFIGURAZIONI SALVATE
+    // ----------------------------------------------------
+    const MOSAIC_PRESETS_KEY = 'stage_monitor_mosaic_presets_v1';
+    let mosaicPresetsEditMode = false;
+    let editingMosaicPresetId = null;
+    let mosaicPresets = loadStoredPresets(MOSAIC_PRESETS_KEY, []);
+
+    function renderMosaicLayoutsGrid() {
+      const grid = document.getElementById('mosaicLayoutsGrid');
+      if (!grid) return;
+      const current = appState.mosaicLayout || 'auto';
+
+      grid.innerHTML = Object.entries(MOSAIC_LAYOUTS).map(([id, cfg]) => {
+        const isActive = current === id;
+        const cls = isActive
+          ? 'flex flex-col items-center gap-1 p-1.5 rounded-md bg-zinc-800 border border-[#f38020] text-zinc-100 shadow-sm transition'
+          : 'flex flex-col items-center gap-1 p-1.5 rounded-md bg-zinc-950 hover:bg-zinc-900 border border-zinc-800/90 text-zinc-400 hover:text-zinc-200 transition';
+        return `
+          <button type="button" onclick="setMosaicLayout('${id}')" class="${cls}">
+            <svg viewBox="0 0 24 24" class="w-5 h-5 ${isActive ? 'fill-[#f38020]/30 stroke-[#f38020]' : 'fill-zinc-800/60 stroke-zinc-500'}" stroke-width="1.5">
+              ${cfg.svg}
+            </svg>
+            <span class="truncate w-full text-center">${escapeHTML(cfg.label)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderMosaicCellOrderList() {
+      const list = document.getElementById('mosaicCellOrderList');
+      if (!list) return;
+      const active = getOrderedActiveMods();
+      if (active.length === 0) {
+        list.innerHTML = '<span class="text-[10px] font-mono text-zinc-600">Nessun modulo attivo</span>';
+        return;
+      }
+
+      const layoutCfg = MOSAIC_LAYOUTS[appState.mosaicLayout || 'auto'] || MOSAIC_LAYOUTS['auto'];
+      list.innerHTML = active.map((modKey, idx) => {
+        const label = MODULE_LABELS[modKey] || modKey;
+        const cellHint = (appState.mosaicLayout && appState.mosaicLayout !== 'auto' && layoutCfg.cells[idx] && layoutCfg.cells[idx].includes('span 2'))
+          ? '<span class="px-1 rounded bg-[#f38020]/20 text-[#f38020] text-[9px] font-mono">2x</span>'
+          : '';
+        return `
+          <div class="flex items-center justify-between gap-2 px-2 py-1 rounded bg-zinc-950 border border-zinc-800/80 text-[11px] font-mono">
+            <span class="flex items-center gap-1.5 text-zinc-300 truncate">
+              <span class="text-zinc-500">${idx + 1}.</span>
+              <span>${escapeHTML(label)}</span>
+              ${cellHint}
+            </span>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="moveModuleOrder('${modKey}', -1)" ${idx === 0 ? 'disabled' : ''}
+                class="px-1.5 py-0.5 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 disabled:opacity-30 transition">↑</button>
+              <button type="button" onclick="moveModuleOrder('${modKey}', 1)" ${idx === active.length - 1 ? 'disabled' : ''}
+                class="px-1.5 py-0.5 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 disabled:opacity-30 transition">↓</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.setMosaicLayout = function (layoutId) {
+      if (!MOSAIC_LAYOUTS[layoutId]) return;
+      appState.mosaicLayout = layoutId;
+      renderMosaicLayoutsGrid();
+      renderMosaicCellOrderList();
+      renderMosaicCellOrderList();
+      persistAndBroadcast();
+      refreshPreview();
+    };
+
+    window.moveModuleOrder = function (modKey, delta) {
+      const active = getOrderedActiveMods();
+      const idx = active.indexOf(modKey);
+      const targetIdx = idx + delta;
+      if (idx === -1 || targetIdx < 0 || targetIdx >= active.length) return;
+
+      const swapped = [...active];
+      [swapped[idx], swapped[targetIdx]] = [swapped[targetIdx], swapped[idx]];
+      const inactive = Object.keys(appState.modules).filter(k => !appState.modules[k]);
+      appState.moduleOrder = [...swapped, ...inactive];
+
+      renderMosaicCellOrderList();
+      renderMosaicCellOrderList();
+      persistAndBroadcast();
+      refreshPreview();
+    };
+
+    function renderMosaicPresets() {
+      const bar = document.getElementById('mosaicPresetsBar');
+      if (!bar) return;
+
+      const pillsHtml = mosaicPresets.length > 0
+        ? mosaicPresets.map(p => {
+          const pid = escapeHTML(p.id);
+          const name = escapeHTML(p.name);
+          const cfgLabel = escapeHTML((MOSAIC_LAYOUTS[p.mosaicLayout] || {}).label || p.mosaicLayout);
+          if (mosaicPresetsEditMode) {
+            return `
+              <div class="inline-flex items-center rounded border border-zinc-700 bg-zinc-950 overflow-hidden text-[11px] font-mono">
+                <button type="button" onclick="applyMosaicPresetById('${pid}')" class="px-2 py-0.5 text-zinc-200 hover:bg-zinc-800 transition">${name}</button>
+                <button type="button" onclick="openMosaicPresetEditor('${pid}')" title="Rinomina"
+                  class="px-1.5 py-0.5 text-amber-400 hover:bg-zinc-800 border-l border-zinc-800 transition">✎</button>
+                <button type="button" onclick="deleteMosaicPreset('${pid}')" title="Elimina"
+                  class="px-1.5 py-0.5 text-rose-400 hover:bg-rose-950/60 border-l border-zinc-800 transition">✕</button>
+              </div>
+            `;
+          }
+          return `
+            <button type="button" onclick="applyMosaicPresetById('${pid}')" title="Layout: ${cfgLabel}"
+              class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-[11px] font-mono transition">
+              <span>${name}</span>
+              <span class="text-[#f38020] text-[10px]">${cfgLabel}</span>
+            </button>
+          `;
+        }).join('')
+        : '<span class="text-[10px] text-zinc-500 font-mono">Nessuna config salvata</span>';
+
+      bar.innerHTML = `
+        <span class="text-[10px] font-mono text-zinc-500">Config:</span>
+        ${pillsHtml}
+        <button type="button" onclick="openMosaicPresetEditor(null)"
+          class="ml-auto px-2 py-0.5 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-[#f38020] text-[10px] font-mono transition">+ Salva</button>
+        ${mosaicPresets.length > 0 ? `
+          <button type="button" onclick="toggleMosaicPresetsEditMode()"
+            class="px-2 py-0.5 rounded ${mosaicPresetsEditMode ? 'bg-zinc-800 border-zinc-600 text-zinc-100' : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-zinc-200'} border text-[10px] font-mono transition">
+            ${mosaicPresetsEditMode ? 'Fine' : 'Modifica'}
+          </button>
+        ` : ''}
+      `;
+    }
+
+    window.applyMosaicPresetById = function (id) {
+      const preset = mosaicPresets.find(p => p.id === id);
+      if (!preset) return;
+      if (preset.mosaicLayout && MOSAIC_LAYOUTS[preset.mosaicLayout]) {
+        appState.mosaicLayout = preset.mosaicLayout;
+      }
+      if (preset.columnMode) {
+        appState.columnMode = preset.columnMode;
+      }
+      if (Array.isArray(preset.moduleOrder)) {
+        appState.moduleOrder = [...preset.moduleOrder];
+      }
+      if (preset.modules && typeof preset.modules === 'object') {
+        appState.modules = { ...appState.modules, ...preset.modules };
+        if (appState.modules.webcam && !localVideoStream) {
+          startCamera(appState.activeCameraId || '');
+        } else if (!appState.modules.webcam && localVideoStream) {
+          stopCamera();
+        }
+      }
+      syncControlRoomInputs();
+      renderMosaicCellOrderList();
+      persistAndBroadcast();
+      refreshPreview();
+    };
+
+    window.toggleMosaicPresetsEditMode = function () {
+      mosaicPresetsEditMode = !mosaicPresetsEditMode;
+      if (!mosaicPresetsEditMode) closeMosaicPresetEditor();
+      renderMosaicPresets();
+    };
+
+    window.openMosaicPresetEditor = function (id) {
+      const editor = document.getElementById('mosaicPresetEditor');
+      const titleEl = document.getElementById('mosaicPresetEditorTitle');
+      const nameEl = document.getElementById('mpEditName');
+      if (!editor || !nameEl) return;
+
+      editingMosaicPresetId = id;
+      if (id) {
+        const existing = mosaicPresets.find(p => p.id === id);
+        if (!existing) return;
+        if (titleEl) titleEl.textContent = 'Aggiorna / Rinomina Configurazione';
+        nameEl.value = existing.name;
+      } else {
+        if (titleEl) titleEl.textContent = 'Salva Configurazione Mosaico';
+        const layoutLabel = (MOSAIC_LAYOUTS[appState.mosaicLayout || 'auto'] || {}).label || 'Mosaico';
+        nameEl.value = `${layoutLabel} (${getOrderedActiveMods().length})`;
+      }
+      editor.classList.remove('hidden');
+      nameEl.focus();
+    };
+
+    window.closeMosaicPresetEditor = function () {
+      const editor = document.getElementById('mosaicPresetEditor');
+      if (editor) editor.classList.add('hidden');
+      editingMosaicPresetId = null;
+    };
+
+    window.saveMosaicPresetFromEditor = function () {
+      const nameEl = document.getElementById('mpEditName');
+      if (!nameEl) return;
+      const name = nameEl.value.trim();
+      if (!name) return;
+
+      const snapshot = {
+        name,
+        mosaicLayout: appState.mosaicLayout || 'auto',
+        columnMode: appState.columnMode || 'mirror-complete',
+        moduleOrder: [...(appState.moduleOrder || ['clock', 'textarea', 'prompter', 'webcam', 'notes'])],
+        modules: { ...appState.modules }
+      };
+
+      if (editingMosaicPresetId) {
+        const idx = mosaicPresets.findIndex(p => p.id === editingMosaicPresetId);
+        if (idx !== -1) {
+          mosaicPresets[idx] = { ...mosaicPresets[idx], ...snapshot };
+        }
+      } else {
+        mosaicPresets.push({ id: 'mp-' + Date.now().toString(36), ...snapshot });
+      }
+      saveStoredPresets(MOSAIC_PRESETS_KEY, mosaicPresets);
+      closeMosaicPresetEditor();
+      renderMosaicPresets();
+    };
+
+    window.deleteMosaicPreset = function (id) {
+      mosaicPresets = mosaicPresets.filter(p => p.id !== id);
+      saveStoredPresets(MOSAIC_PRESETS_KEY, mosaicPresets);
+      if (editingMosaicPresetId === id) closeMosaicPresetEditor();
+      if (mosaicPresets.length === 0) mosaicPresetsEditMode = false;
+      renderMosaicPresets();
+    };
+
+    function bindSliderWithNumber(sliderEl, numEl, min, max, isFloat, onValueChange) {
+      if (!sliderEl || !numEl) return;
+      const parseVal = (raw) => {
+        const parsed = isFloat ? parseFloat(raw) : parseInt(raw, 10);
+        if (Number.isNaN(parsed)) return null;
+        return Math.min(max, Math.max(min, parsed));
+      };
+      sliderEl.addEventListener('input', (e) => {
+        const v = parseVal(e.target.value);
+        if (v === null) return;
+        numEl.value = v;
+        onValueChange(v);
+      });
+      numEl.addEventListener('input', (e) => {
+        const v = parseVal(e.target.value);
+        if (v === null) return;
+        sliderEl.value = v;
+        onValueChange(v);
+      });
+      numEl.addEventListener('blur', () => {
+        const v = parseVal(numEl.value);
+        if (v === null) {
+          numEl.value = sliderEl.value;
+        } else {
+          numEl.value = v;
+          sliderEl.value = v;
+        }
+      });
+    }
+
     function initControlRoomUI() {
       // Moduli checkbox
       ['Clock', 'Textarea', 'Prompter', 'Webcam', 'Notes'].forEach(key => {
@@ -1453,21 +2446,22 @@
           el.checked = !!appState.modules[prop];
           el.addEventListener('change', () => {
             appState.modules[prop] = el.checked;
+            renderMosaicCellOrderList();
             persistAndBroadcast();
             refreshPreview();
           });
         }
       });
 
-      // Slider Dimensione Orologio
+      // Slider Dimensione Orologio + Input Numerico
       const clockSlider = document.getElementById('clockSizeSlider');
       const clockDisplay = document.getElementById('clockSizeDisplay');
       if (clockSlider && clockDisplay) {
-        clockSlider.value = appState.clockSize || 96;
-        clockDisplay.textContent = (appState.clockSize || 96) + 'px';
-        clockSlider.addEventListener('input', (e) => {
-          appState.clockSize = parseInt(e.target.value, 10);
-          clockDisplay.textContent = appState.clockSize + 'px';
+        const initialClock = appState.clockSize || 96;
+        clockSlider.value = initialClock;
+        clockDisplay.value = initialClock;
+        bindSliderWithNumber(clockSlider, clockDisplay, 24, 260, false, (val) => {
+          appState.clockSize = val;
           persistAndBroadcast();
           refreshPreview();
         });
@@ -1484,15 +2478,14 @@
         });
       }
 
-      // Font Size Slider Principale
+      // Font Size Slider Principale + Input Numerico
       const sizeSlider = document.getElementById('textSizeSlider');
       const sizeDisplay = document.getElementById('textSizeDisplay');
       if (sizeSlider && sizeDisplay) {
         sizeSlider.value = appState.textSizeLeft;
-        sizeDisplay.textContent = appState.textSizeLeft + 'px';
-        sizeSlider.addEventListener('input', (e) => {
-          appState.textSizeLeft = parseInt(e.target.value, 10);
-          sizeDisplay.textContent = appState.textSizeLeft + 'px';
+        sizeDisplay.value = appState.textSizeLeft;
+        bindSliderWithNumber(sizeSlider, sizeDisplay, 20, 180, false, (val) => {
+          appState.textSizeLeft = val;
           persistAndBroadcast();
           refreshPreview();
         });
@@ -1509,15 +2502,14 @@
         });
       }
 
-      // Font Size Slider Destra
+      // Font Size Slider Destra + Input Numerico
       const sizeSliderRight = document.getElementById('textSizeSliderRight');
       const sizeDisplayRight = document.getElementById('textSizeDisplayRight');
       if (sizeSliderRight && sizeDisplayRight) {
         sizeSliderRight.value = appState.textSizeRight;
-        sizeDisplayRight.textContent = appState.textSizeRight + 'px';
-        sizeSliderRight.addEventListener('input', (e) => {
-          appState.textSizeRight = parseInt(e.target.value, 10);
-          sizeDisplayRight.textContent = appState.textSizeRight + 'px';
+        sizeDisplayRight.value = appState.textSizeRight;
+        bindSliderWithNumber(sizeSliderRight, sizeDisplayRight, 20, 180, false, (val) => {
+          appState.textSizeRight = val;
           persistAndBroadcast();
           refreshPreview();
         });
@@ -1567,11 +2559,23 @@
 
       if (prompterSpeed && speedDisplay) {
         prompterSpeed.value = appState.prompter.speed;
-        speedDisplay.textContent = appState.prompter.speed + 'x';
-        prompterSpeed.addEventListener('input', (e) => {
-          appState.prompter.speed = parseFloat(e.target.value);
-          speedDisplay.textContent = appState.prompter.speed + 'x';
+        speedDisplay.value = appState.prompter.speed;
+        bindSliderWithNumber(prompterSpeed, speedDisplay, 0.25, 15, true, (val) => {
+          appState.prompter.speed = val;
           persistAndBroadcast();
+        });
+      }
+
+      const prompterSizeSlider = document.getElementById('prompterSizeSlider');
+      const prompterSizeDisplay = document.getElementById('prompterSizeDisplay');
+      if (prompterSizeSlider && prompterSizeDisplay) {
+        const initPrompterSize = appState.prompterSize || 36;
+        prompterSizeSlider.value = initPrompterSize;
+        prompterSizeDisplay.value = initPrompterSize;
+        bindSliderWithNumber(prompterSizeSlider, prompterSizeDisplay, 16, 120, false, (val) => {
+          appState.prompterSize = val;
+          persistAndBroadcast();
+          refreshPreview();
         });
       }
 
@@ -1604,6 +2608,19 @@
         notesTextarea.value = appState.notesText;
         notesTextarea.addEventListener('input', (e) => {
           appState.notesText = e.target.value;
+          persistAndBroadcast();
+          refreshPreview();
+        });
+      }
+
+      const notesSizeSlider = document.getElementById('notesSizeSlider');
+      const notesSizeDisplay = document.getElementById('notesSizeDisplay');
+      if (notesSizeSlider && notesSizeDisplay) {
+        const initNotesSize = appState.notesSize || 24;
+        notesSizeSlider.value = initNotesSize;
+        notesSizeDisplay.value = initNotesSize;
+        bindSliderWithNumber(notesSizeSlider, notesSizeDisplay, 14, 96, false, (val) => {
+          appState.notesSize = val;
           persistAndBroadcast();
           refreshPreview();
         });
@@ -1678,6 +2695,12 @@
       }
 
       updateColumnModeUI();
+      renderMosaicLayoutsGrid();
+      renderMosaicCellOrderList();
+      renderMosaicPresets();
+      renderTextareaPresets();
+      renderPrompterPresets();
+      renderNotesPresets();
     }
 
     function refreshPreview() {
@@ -1705,7 +2728,8 @@
       const clockSlider = document.getElementById('clockSizeSlider');
       const clockDisplay = document.getElementById('clockSizeDisplay');
       if (clockSlider) clockSlider.value = px;
-      if (clockDisplay) clockDisplay.textContent = px + 'px';
+      if (clockDisplay) clockDisplay.value = px;
+      renderMosaicCellOrderList();
       persistAndBroadcast();
       refreshPreview();
     };
@@ -1715,7 +2739,7 @@
       const speedSlider = document.getElementById('prompterSpeed');
       const speedDisplay = document.getElementById('speedDisplay');
       if (speedSlider) speedSlider.value = val;
-      if (speedDisplay) speedDisplay.textContent = val + 'x';
+      if (speedDisplay) speedDisplay.value = val;
       persistAndBroadcast();
     };
 
@@ -1745,6 +2769,7 @@
         if (el) el.checked = !!appState.modules[key.toLowerCase()];
       });
 
+      renderMosaicCellOrderList();
       persistAndBroadcast();
       refreshPreview();
     };
@@ -1763,7 +2788,9 @@
       if (clockSlider && clockSlider !== document.activeElement) {
         clockSlider.value = appState.clockSize || 96;
       }
-      if (clockDisplay) clockDisplay.textContent = (appState.clockSize || 96) + 'px';
+      if (clockDisplay && clockDisplay !== document.activeElement) {
+        clockDisplay.value = appState.clockSize || 96;
+      }
 
       const liveTextarea = document.getElementById('liveTextarea');
       if (liveTextarea && liveTextarea !== document.activeElement) {
@@ -1775,7 +2802,9 @@
       if (sizeSlider && sizeSlider !== document.activeElement) {
         sizeSlider.value = appState.textSizeLeft;
       }
-      if (sizeDisplay) sizeDisplay.textContent = appState.textSizeLeft + 'px';
+      if (sizeDisplay && sizeDisplay !== document.activeElement) {
+        sizeDisplay.value = appState.textSizeLeft;
+      }
 
       const liveTextareaRight = document.getElementById('liveTextareaRight');
       if (liveTextareaRight && liveTextareaRight !== document.activeElement) {
@@ -1786,7 +2815,7 @@
       const sizeDisplayRight = document.getElementById('textSizeDisplayRight');
       if (sizeSliderRight && sizeDisplayRight) {
         if (sizeSliderRight !== document.activeElement) sizeSliderRight.value = appState.textSizeRight;
-        sizeDisplayRight.textContent = appState.textSizeRight + 'px';
+        if (sizeDisplayRight !== document.activeElement) sizeDisplayRight.value = appState.textSizeRight;
       }
 
       const prompterTextarea = document.getElementById('prompterTextarea');
@@ -1798,7 +2827,9 @@
       if (prompterSpeed && prompterSpeed !== document.activeElement) {
         prompterSpeed.value = appState.prompter.speed;
       }
-      if (speedDisplay) speedDisplay.textContent = appState.prompter.speed + 'x';
+      if (speedDisplay && speedDisplay !== document.activeElement) {
+        speedDisplay.value = appState.prompter.speed;
+      }
 
       const btnPrompterPlay = document.getElementById('btnPrompterPlay');
       const prompterPlayTxt = document.getElementById('prompterPlayTxt');
@@ -1812,8 +2843,32 @@
         notesTextarea.value = appState.notesText;
       }
 
+      const prompterSizeSlider = document.getElementById('prompterSizeSlider');
+      const prompterSizeDisplay = document.getElementById('prompterSizeDisplay');
+      if (prompterSizeSlider && prompterSizeSlider !== document.activeElement) {
+        prompterSizeSlider.value = appState.prompterSize || 36;
+      }
+      if (prompterSizeDisplay && prompterSizeDisplay !== document.activeElement) {
+        prompterSizeDisplay.value = appState.prompterSize || 36;
+      }
+
+      const notesSizeSlider = document.getElementById('notesSizeSlider');
+      const notesSizeDisplay = document.getElementById('notesSizeDisplay');
+      if (notesSizeSlider && notesSizeSlider !== document.activeElement) {
+        notesSizeSlider.value = appState.notesSize || 24;
+      }
+      if (notesSizeDisplay && notesSizeDisplay !== document.activeElement) {
+        notesSizeDisplay.value = appState.notesSize || 24;
+      }
+
       syncColorPickerValues();
       updateColumnModeUI();
+      renderMosaicLayoutsGrid();
+      renderMosaicCellOrderList();
+      renderMosaicPresets();
+      renderTextareaPresets();
+      renderPrompterPresets();
+      renderNotesPresets();
     }
 
     function setupKeyboardShortcuts() {
@@ -1883,6 +2938,7 @@
     window.setColumnMirrorMode = function (mode) {
       appState.columnMode = mode;
       updateColumnModeUI();
+      renderMosaicCellOrderList();
       persistAndBroadcast();
       refreshPreview();
     };
@@ -1936,6 +2992,7 @@
         appState.themeRight.text = text;
       }
       syncColorPickerValues();
+      renderMosaicCellOrderList();
       persistAndBroadcast();
       refreshPreview();
     };
@@ -1960,6 +3017,7 @@
         if (textarea) textarea.value = '';
         appState.liveTextRight = '';
       }
+      renderMosaicCellOrderList();
       persistAndBroadcast();
       refreshPreview();
     };
@@ -2296,14 +3354,22 @@
             </div>
           `;
         }
+        const isP2P = rtcDataChannels.get(s.clientId)?.readyState === 'open';
+        const transportBadge = isP2P
+          ? '<span class="px-1.5 py-0.5 rounded bg-emerald-950/60 border border-emerald-800/60 text-emerald-300 text-[10px] font-mono shrink-0" title="Connessione diretta sulla LAN/VPN: 0 richieste Cloudflare">P2P 0 req</span>'
+          : '<span class="px-1.5 py-0.5 rounded bg-amber-950/50 border border-amber-800/60 text-amber-300 text-[10px] font-mono shrink-0" title="Switch/VPN blocca P2P diretto: uso WebSocket Cloudflare con throttle">WS Relay</span>';
+
         return `
           <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md bg-zinc-950 border border-zinc-800 text-[11px]">
             <span class="text-zinc-300 flex items-center gap-1.5 truncate">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
-              ${label}
+              <span class="w-1.5 h-1.5 rounded-full ${isP2P ? 'bg-emerald-400' : 'bg-amber-400'} shrink-0"></span>
+              <span class="truncate">${label}</span>
             </span>
-            <button type="button" onclick="rejectLanStage('${cid}')"
-              class="px-2 py-0.5 rounded bg-zinc-900 hover:bg-rose-900/60 border border-zinc-800 text-zinc-400 hover:text-rose-200 shrink-0 transition">Disconnetti</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${transportBadge}
+              <button type="button" onclick="rejectLanStage('${cid}')"
+                class="px-2 py-0.5 rounded bg-zinc-900 hover:bg-rose-900/60 border border-zinc-800 text-zinc-400 hover:text-rose-200 transition">Disconnetti</button>
+            </div>
           </div>
         `;
       }).join('');
@@ -2388,8 +3454,8 @@
             <div class="flex items-center justify-between gap-2 pt-0.5">
               <p class="text-[11px] text-zinc-500 font-mono">
                 ${currentRoomId
-                  ? `Modalità VPN/Stanza (<span class="text-zinc-300">${escapeHTML(currentRoomId)}</span>): funziona anche con VPN split-tunnel.`
-                  : `Auto-LAN attivo: apri su dispositivi nella stessa LAN o VPN full-tunnel.`}
+              ? `Stanza: <span class="text-zinc-200 font-semibold">${escapeHTML(currentRoomId)}</span> (VPN / Multi-VLAN)`
+              : `Stanza: <span class="text-emerald-400 font-semibold">Auto-LAN</span> (stesso IP pubblico)`}
               </p>
               ${vpnToggleBtn}
             </div>
