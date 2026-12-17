@@ -16,6 +16,18 @@ const SECURITY_HEADERS = {
   "Referrer-Policy": "no-referrer",
 };
 
+function constantTimeEqual(a, b) {
+  const enc = new TextEncoder();
+  const ba = enc.encode(String(a || ""));
+  const bb = enc.encode(String(b || ""));
+  const maxLen = Math.max(ba.length, bb.length);
+  let diff = ba.length ^ bb.length;
+  for (let i = 0; i < maxLen; i++) {
+    diff |= (ba[i] || 0) ^ (bb[i] || 0);
+  }
+  return diff === 0;
+}
+
 export class RegiaRoom {
   constructor(ctx, env) {
     this.ctx = ctx;
@@ -173,20 +185,43 @@ export class RegiaRoom {
       const label = String(msg.label || "Browser").slice(0, 80);
 
       if (requestedRole === "control") {
+        // If REGIA_KEY secret is configured on Cloudflare, require it for Control Room access
+        const requiredKey = typeof this.env?.REGIA_KEY === "string" ? this.env.REGIA_KEY : "";
+        if (requiredKey.length > 0) {
+          const providedKey = String(msg.regiaKey || "");
+          if (!constantTimeEqual(providedKey, requiredKey)) {
+            this._send(ws, {
+              type: "CONTROL_AUTH_REQUIRED",
+              invalid: providedKey.length > 0,
+            });
+            try {
+              ws.close(4004, "Unauthorized Control");
+            } catch { }
+            return;
+          }
+        }
+
         const incomingToken = String(msg.controlToken || "").slice(0, 128);
+        const forceTakeover = Boolean(msg.forceTakeover);
         const existingControls = this._getClientsByRole("control").filter((c) => c.ws !== ws);
 
         if (existingControls.length > 0) {
           const sameSession = existingControls.some(
             (c) => incomingToken && c.meta.controlToken === incomingToken
           );
-          if (sameSession) {
-            // Reconnection from the same Control Room session: replace stale socket seamlessly
+          if (sameSession || forceTakeover) {
+            // Reconnection from same session OR explicit takeover from a new PC
             for (const oldCtrl of existingControls) {
               oldCtrl.meta.replaced = true;
               oldCtrl.ws.serializeAttachment(oldCtrl.meta);
+              if (forceTakeover && !sameSession) {
+                this._send(oldCtrl.ws, { type: "CONTROL_TAKEN_OVER" });
+              }
               try {
-                oldCtrl.ws.close(4002, "Replaced by Control Room reconnect");
+                oldCtrl.ws.close(
+                  forceTakeover && !sameSession ? 4005 : 4002,
+                  forceTakeover && !sameSession ? "Taken over by another Control Room" : "Replaced by Control Room reconnect"
+                );
               } catch { }
             }
           } else {
@@ -412,8 +447,8 @@ export default {
     if (url.pathname === "/api/network-info") {
       const explicitRoom = url.searchParams.get("room");
       const stageUrl = explicitRoom
-        ? `${url.origin}/?stage=true&room=${encodeURIComponent(explicitRoom)}`
-        : `${url.origin}/?stage=true`;
+        ? `${url.origin}/stage/${encodeURIComponent(explicitRoom)}`
+        : `${url.origin}/stage`;
       return new Response(
         JSON.stringify({
           mode: "cloudflare",
@@ -432,7 +467,13 @@ export default {
       );
     }
 
-    const assetRes = await env.ASSETS.fetch(request);
+    // Serve index.html directly for /stage and /stage/{room}
+    const isStageRoute = /^\/stage(?:\/[^/]+)?\/?$/i.test(url.pathname);
+    const assetRequest = isStageRoute
+      ? new Request(new URL("/", url).toString(), request)
+      : request;
+
+    const assetRes = await env.ASSETS.fetch(assetRequest);
     const headers = new Headers(assetRes.headers);
     for (const [k, v] of Object.entries(SECURITY_HEADERS)) {
       headers.set(k, v);

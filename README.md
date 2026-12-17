@@ -140,9 +140,12 @@ npx wrangler deploy
 
 #### Utilizzo in Rete / LAN / VPN su Cloudflare
 - **Console di Regia (PC)**: apri `https://<tuo-dominio>/` (es. `https://regia.xyz.com/`). La configurazione resta salvata in `localStorage` e il `controlToken` in `sessionStorage` permette di ricaricare o riconnettersi senza perdere il ruolo di regia.
-- **Monitor Spia (altro dispositivo nella stessa LAN o VPN full-tunnel)**: apri `https://<tuo-dominio>/?stage=true` (oppure `https://<tuo-dominio>/`, che rileva la regia attiva e mostra il pulsante **Apri Monitor Spia**).
-- **VPN split-tunnel (es. Tailscale, ZeroTier, VPN aziendali) o rete esterna**: clicca **Link VPN / Remoto** nel pannello *Monitor Spia in Rete (LAN)* per generare un link con stanza dedicata (`?stage=true&room=<CODICE>`); lo streaming video WebRTC utilizza anche STUN (`stun.cloudflare.com`) per attraversare NAT/VPN.
-- **Privacy & Sicurezza**: i nuovi dispositivi restano *in attesa di autorizzazione* finché non clicchi **Approva** dalla Console di Regia (oppure attivi **Auto-approva nuovi schermi nella LAN** in reti private). Un secondo dispositivo non può prendere il controllo mentre la tua regia è attiva.
+- **Monitor Spia (altro dispositivo nella stessa LAN o VPN full-tunnel)**: apri `https://<tuo-dominio>/stage` (oppure `/?stage=true` o `/` per rilevare la regia attiva).
+- **VPN split-tunnel (es. Tailscale, ZeroTier, VPN aziendali) o rete esterna**: clicca **Link VPN / Remoto** nel pannello *Monitor Spia in Rete (LAN)* per generare un link con stanza dedicata (`https://<tuo-dominio>/stage/<CODICE>`); lo streaming video WebRTC utilizza anche STUN (`stun.cloudflare.com`) per attraversare NAT/VPN.
+- **Privacy & Sicurezza**: i nuovi dispositivi restano *in attesa di autorizzazione* finché non clicchi **Approva** dalla Console di Regia (oppure attivi **Auto-approva nuovi schermi nella LAN** in reti private). Un secondo dispositivo non può prendere il controllo mentre la tua regia è attiva, a meno che non clicchi **Prendi Controllo** (con eventuale `REGIA_KEY`).
+- **Protezione Console di Regia (`REGIA_KEY`, opzionale ma consigliata)**:
+  - Imposta il secret `REGIA_KEY` su Cloudflare (`npx wrangler secret put REGIA_KEY` oppure in **Settings → Variables and Secrets** del Worker).
+  - Solo la Console di Regia richiederà la chiave (salvata nel browser); i **Monitor Spia (`/?stage=true`) non richiedono alcun login** e continuano a connettersi con approvazione a 1 click.
 
 ### Studio Multi-Monitor Deployment
 

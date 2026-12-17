@@ -109,15 +109,51 @@
       class="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg bg-[#f38020]/10 border border-[#f38020]/40 text-xs">
       <div class="flex items-center gap-2.5 text-zinc-200">
         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-        <span>
+        <span id="lanDiscoveryBannerText">
           <strong class="text-white">Console di Regia attiva rilevata in questa LAN.</strong>
-          Collega questo dispositivo come schermo spia per ricevere i contenuti in tempo reale.
+          Puoi aprire questo dispositivo come Monitor Spia oppure prendere il controllo della regia.
         </span>
       </div>
-      <a href="/?stage=true"
-        class="px-3 py-1.5 rounded-md bg-[#f38020] hover:bg-[#e07116] text-white font-medium text-xs transition shrink-0">
-        Apri Monitor Spia
-      </a>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="takeOverControl()"
+          class="px-3 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-100 font-medium text-xs transition">
+          Prendi Controllo
+        </button>
+        <a href="/stage"
+          class="px-3 py-1.5 rounded-md bg-[#f38020] hover:bg-[#e07116] text-white font-medium text-xs transition">
+          Apri Monitor Spia
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal autenticazione Console di Regia (solo se REGIA_KEY è configurata su Cloudflare) -->
+  <div id="controlAuthModal"
+    class="hidden fixed inset-0 z-50 bg-zinc-950/90 backdrop-blur flex items-center justify-center p-4">
+    <div class="max-w-sm w-full bg-zinc-900 border border-zinc-800 rounded-xl p-5 shadow-2xl flex flex-col gap-3">
+      <div class="flex items-center gap-2">
+        <i data-lucide="lock" class="w-4 h-4 text-[#f38020]"></i>
+        <h2 class="text-sm font-semibold text-zinc-100">Accesso Console di Regia</h2>
+      </div>
+      <p id="controlAuthDesc" class="text-xs text-zinc-400 leading-relaxed">
+        Inserisci la chiave di regia (<code class="text-zinc-300">REGIA_KEY</code>) per collegarti come controllo. I Monitor Spia non richiedono password.
+      </p>
+      <p id="controlAuthError" class="hidden text-xs text-rose-400 font-medium">
+        Chiave non valida. Riprova.
+      </p>
+      <input type="password" id="controlAuthKeyInput" placeholder="Chiave Regia..."
+        class="w-full bg-zinc-950 border border-zinc-800 rounded-md px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-[#f38020]"
+        onkeydown="if (event.key === 'Enter') submitControlAuthKey()">
+      <div class="flex items-center justify-end gap-2">
+        <a href="/stage"
+          class="px-3 py-1.5 rounded-md bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 text-xs transition">
+          Apri Monitor Spia
+        </a>
+        <button type="button" onclick="submitControlAuthKey()"
+          class="px-3 py-1.5 rounded-md bg-[#f38020] hover:bg-[#e07116] text-white font-medium text-xs transition">
+          Connetti Regia
+        </button>
+      </div>
     </div>
   </div>
 
@@ -742,13 +778,16 @@
       }
     }
 
-    // Modalità Schermo 2 / Stage Display via query param
+    // Modalità Schermo 2 / Stage Display via query param (?stage=true) o path (/stage o /stage/{room})
     const urlParams = new URLSearchParams(window.location.search);
+    const stagePathMatch = window.location.pathname.match(/^\/stage(?:\/([^/]+))?\/?$/i);
+    const isStagePath = Boolean(stagePathMatch);
+    const pathRoomId = stagePathMatch && stagePathMatch[1] ? decodeURIComponent(stagePathMatch[1]) : '';
     const isLoopbackHost = ['localhost', '127.0.0.1', '::1', '[::1]', ''].includes(window.location.hostname);
-    const isStageWindow = urlParams.get('stage') === 'true';
+    const isStageWindow = urlParams.get('stage') === 'true' || isStagePath;
 
-    // Stanza opzionale (?room=...) - se assente, Cloudflare associa automaticamente i dispositivi nella stessa LAN/VPN full-tunnel
-    let currentRoomId = urlParams.get('room') || '';
+    // Stanza opzionale (?room=... o /stage/{room}) - se assente, Cloudflare associa automaticamente i dispositivi nella stessa LAN/VPN full-tunnel
+    let currentRoomId = urlParams.get('room') || pathRoomId || '';
 
     // Identificativo univoco del client per sincronizzazione LAN / Cloudflare
     const localClientId = (window.crypto && crypto.randomUUID)
@@ -781,9 +820,11 @@
     let wsReconnectTimer = null;
     let wsReconnectDelay = 1000;
     let wsStopReconnect = false;
+    let pendingForceTakeover = false;
     let lanConnectedStages = [];
     let lanAutoApprove = false;
     let lanServerMode = 'local';
+    const REGIA_KEY_STORAGE_KEY = 'stage_monitor_regia_key_v1';
 
     // Variabile per selezionare quale tema di colonna si sta modificando in regia ('left' o 'right')
     let currentThemeEditTarget = 'left';
@@ -2654,12 +2695,16 @@
         btnOpenStage.addEventListener('click', () => {
           let winUrl;
           try {
-            const url = new URL(window.location.href);
-            url.searchParams.set('stage', 'true');
-            if (currentRoomId) url.searchParams.set('room', currentRoomId);
-            winUrl = url.href;
+            if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+              winUrl = window.location.origin + (currentRoomId ? '/stage/' + encodeURIComponent(currentRoomId) : '/stage');
+            } else {
+              const url = new URL(window.location.href);
+              url.searchParams.set('stage', 'true');
+              if (currentRoomId) url.searchParams.set('room', currentRoomId);
+              winUrl = url.href;
+            }
           } catch (e) {
-            winUrl = window.location.pathname + '?stage=true&room=' + encodeURIComponent(currentRoomId);
+            winUrl = window.location.pathname + '?stage=true' + (currentRoomId ? '&room=' + encodeURIComponent(currentRoomId) : '');
           }
           const stageWin = window.open(
             winUrl,
@@ -3088,16 +3133,25 @@
 
         ws.onopen = () => {
           wsReconnectDelay = 1000;
+          let savedRegiaKey = '';
+          if (!isStageWindow) {
+            try { savedRegiaKey = localStorage.getItem(REGIA_KEY_STORAGE_KEY) || ''; } catch (e) { }
+          }
+          const shouldTakeover = pendingForceTakeover;
+          pendingForceTakeover = false;
           sendWsMessage({
             type: 'CLIENT_HELLO',
             clientId: localClientId,
             role: isStageWindow ? 'stage' : 'control',
             controlToken: isStageWindow ? '' : controlSessionToken,
+            regiaKey: isStageWindow ? '' : savedRegiaKey,
+            forceTakeover: !isStageWindow && shouldTakeover,
             label: navigator.platform || 'Browser'
           });
           if (!isStageWindow) {
             const banner = document.getElementById('lanDiscoveryBanner');
             if (banner) banner.classList.add('hidden');
+            hideControlAuthModal();
             updateLanStatusUI(true);
             fetchLanNetworkInfo();
             // Pubblica lo stato corrente ai monitor spia appena connessi
@@ -3186,10 +3240,33 @@
               }
               break;
 
+            case 'CONTROL_AUTH_REQUIRED':
+              if (!isStageWindow) {
+                wsStopReconnect = true;
+                showControlAuthModal(!!msg.invalid);
+              }
+              break;
+
+            case 'CONTROL_TAKEN_OVER':
+              if (!isStageWindow) {
+                wsStopReconnect = true;
+                const banner = document.getElementById('lanDiscoveryBanner');
+                const bannerText = document.getElementById('lanDiscoveryBannerText');
+                if (bannerText) {
+                  bannerText.innerHTML = '<strong class="text-white">Controllo trasferito a un altro PC.</strong> Puoi riprendere il controllo della regia o aprire il Monitor Spia.';
+                }
+                if (banner) banner.classList.remove('hidden');
+              }
+              break;
+
             case 'CONTROL_ALREADY_ACTIVE':
               if (!isStageWindow) {
                 wsStopReconnect = true;
                 const banner = document.getElementById('lanDiscoveryBanner');
+                const bannerText = document.getElementById('lanDiscoveryBannerText');
+                if (bannerText) {
+                  bannerText.innerHTML = '<strong class="text-white">Console di Regia attiva rilevata in questa LAN.</strong> Puoi aprire questo dispositivo come Monitor Spia oppure prendere il controllo della regia.';
+                }
                 if (banner) banner.classList.remove('hidden');
               }
               break;
@@ -3283,6 +3360,52 @@
         if (!isStageWindow) updateLanStatusUI(false);
       }
     }
+
+    function showControlAuthModal(isInvalid) {
+      const modal = document.getElementById('controlAuthModal');
+      const err = document.getElementById('controlAuthError');
+      const input = document.getElementById('controlAuthKeyInput');
+      if (!modal) return;
+      if (err) err.classList.toggle('hidden', !isInvalid);
+      if (input) {
+        if (isInvalid) input.value = '';
+        setTimeout(() => input.focus(), 50);
+      }
+      modal.classList.remove('hidden');
+      initIcons();
+    }
+
+    function hideControlAuthModal() {
+      const modal = document.getElementById('controlAuthModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    window.submitControlAuthKey = function () {
+      const input = document.getElementById('controlAuthKeyInput');
+      if (!input) return;
+      const key = input.value;
+      try { localStorage.setItem(REGIA_KEY_STORAGE_KEY, key); } catch (e) { }
+      hideControlAuthModal();
+      wsStopReconnect = false;
+      if (wsConnection) {
+        try { wsConnection.close(4002, 'Retry with key'); } catch (e) { }
+        wsConnection = null;
+      }
+      connectLanSync();
+    };
+
+    window.takeOverControl = function () {
+      if (isStageWindow) return;
+      pendingForceTakeover = true;
+      wsStopReconnect = false;
+      const banner = document.getElementById('lanDiscoveryBanner');
+      if (banner) banner.classList.add('hidden');
+      if (wsConnection) {
+        try { wsConnection.close(4002, 'Takeover requested'); } catch (e) { }
+        wsConnection = null;
+      }
+      connectLanSync();
+    };
 
     function updateLanStatusUI(connected) {
       const badge = document.getElementById('lanStatusBadge');
